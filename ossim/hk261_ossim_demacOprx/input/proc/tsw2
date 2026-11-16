@@ -1,0 +1,16 @@
+1 15
+alloc 300 0
+alloc 300 1
+alloc 300 2
+write 20 0 0
+write 21 1 0
+write 22 2 0
+read 0 0 6
+read 1 0 6
+read 2 0 6
+read 0 0 6
+read 1 0 6
+read 2 0 6
+read 0 0 6
+read 1 0 6
+read 2 0 6

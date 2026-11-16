@@ -1,0 +1,14 @@
+1 13
+alloc 10000 0
+alloc 10000 1
+write 11 0 0
+write 22 0 4095
+write 33 0 4096
+write 44 0 9999
+dma_memcpy 0 1 0 10000
+calc
+calc
+read 1 0 2
+read 1 4095 3
+read 1 4096 4
+read 1 9999 5

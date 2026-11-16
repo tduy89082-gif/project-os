@@ -1,0 +1,5 @@
+1 4
+alloc 300 0
+alloc 300 1
+alloc 300 2
+calc

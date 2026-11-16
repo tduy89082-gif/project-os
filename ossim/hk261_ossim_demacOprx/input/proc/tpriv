@@ -1,0 +1,6 @@
+1 6
+kmalloc 200 1
+alloc 300 0
+copy_from_user 0 1 0 1
+read 1 0 2
+calc

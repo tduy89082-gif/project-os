@@ -1,0 +1,10 @@
+1 9
+alloc 300 0
+write 7 0 0
+kmalloc 200 1
+copy_from_user 0 1 0 1
+kmalloc 200 2
+copy_to_user 1 0 0 1
+read 0 0 3
+calc
+free 0

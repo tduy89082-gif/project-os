@@ -1,0 +1,9 @@
+1 8
+alloc 300 0
+alloc 300 1
+write 9 0 0
+dma_memcpy 0 1 0 1
+read 1 0 2
+calc
+free 1
+free 0

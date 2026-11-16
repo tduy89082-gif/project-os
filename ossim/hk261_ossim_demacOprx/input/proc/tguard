@@ -1,0 +1,5 @@
+1 4
+alloc 300 0
+write 9 0 400
+read 0 400 1
+calc
