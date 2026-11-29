@@ -98,10 +98,9 @@ extern "C" {
 #define PAGING_PTE_SWPTYP(pte)  GETVAL(pte, PAGING_PTE_SWPTYP_MASK, PAGING_PTE_SWPTYP_LOBIT)
 
 /* Memory range operator */
-/* [x1,x2) fully contains [y1,y2) */
-#define INCLUDE(x1,x2,y1,y2) ((x1) <= (y1) && (y2) <= (x2))
-/* [x1,x2) and [y1,y2) share at least one byte (half-open ranges) */
-#define OVERLAP(x1,x2,y1,y2) ((x1) < (y2) && (y1) < (x2))
+/* TODO implement the INCLUDE and OVERLAP checking mechanism */
+#define INCLUDE(x1,x2,y1,y2) (((x1) <= (y1)) && ((y2) <= (x2)))
+#define OVERLAP(x1,x2,y1,y2) (((x1) < (x2)) && ((y1) < (y2)) && ((x1) < (y2)) && ((y1) < (x2)))
 
 /* VM region prototypes */
 struct vm_rg_struct * init_vm_rg(addr_t rg_start, addr_t rg_end);
@@ -126,24 +125,10 @@ int __read_kernel_mem(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, 
 int __write_kernel_mem(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, BYTE value);
 
 /* Page directory prototypes */
-/* kernel address space starts here; a USER region may never reach it */
-#define KERNEL_VA_BASE 0x40000000UL
-extern addr_t kernel_base_addr;
-
-/* real multi-level walk + counters */
-addr_t *mm64_walk(struct mm_struct *mm, addr_t addr, int create);
-addr_t *mm64_pte_slot(struct mm_struct *mm, addr_t pgn, int create);
-int mm64_reserve_range(struct mm_struct *mm, addr_t addr, int pgnum);
-int mm64_range_ready(struct mm_struct *mm, addr_t addr, int pgnum);
-int mm64_release_frames(struct krnl_t *krnl, struct mm_struct *mm);
-void mm64_print_stats(struct mm_struct *mm, const char *tag);
-int mm_access_check(addr_t va, int mode_bit);
-int MEMPHY_get_freefp_range(struct memphy_struct *mp, int n, addr_t *out);
-
 int get_pd_from_address(addr_t addr, addr_t* pgd, addr_t* p4d, addr_t* pud, addr_t* pmd, addr_t* pt);
 int get_pd_from_pagenum(addr_t pgn, addr_t* pgd, addr_t* p4d, addr_t* pud, addr_t* pmd, addr_t* pt);
 int pte_set_fpn(struct mm_struct *mm, addr_t pgn, addr_t fpn,struct pcb_t *caller);
-int pte_set_swap(struct mm_struct *mm, addr_t pgn, int swptyp, addr_t swpoff);
+int pte_set_swap(struct pcb_t *caller, addr_t pgn, int swptyp, addr_t swpoff);
 addr_t pte_get_entry(struct mm_struct *mm, addr_t pgn, struct pcb_t *caller);
 int pte_set_entry(struct mm_struct *mm, addr_t pgn, uint64_t pte_val, struct pcb_t *caller);
 int init_pte(addr_t *pte,
@@ -174,7 +159,7 @@ int pgwrite(
 		addr_t offset);
 /* Local VM prototypes */
 struct vm_rg_struct * get_symrg_byid(struct mm_struct* mm, int rgid);
-int validate_overlap_vm_area(struct krnl_t *krnl, int vmaid, addr_t vmastart, addr_t vmaend);
+int validate_overlap_vm_area(struct pcb_t *caller, int vmaid, addr_t vmastart, addr_t vmaend);
 int get_free_vmrg_area(struct pcb_t *caller, int vmaid, int size, struct vm_rg_struct *newrg);
 int inc_vma_limit(struct pcb_t *caller, int vmaid, addr_t inc_sz);
 int find_victim_page(struct mm_struct* mm, addr_t *pgn);
@@ -183,7 +168,6 @@ struct vm_area_struct *get_vma_by_num(struct mm_struct *mm, int vmaid);
 /* MEM/PHY protypes */
 int MEMPHY_get_freefp(struct memphy_struct *mp, addr_t *fpn);
 int MEMPHY_put_freefp(struct memphy_struct *mp, addr_t fpn);
-int MEMPHY_limit_frames(struct memphy_struct *mp, addr_t limit);
 int MEMPHY_read(struct memphy_struct * mp, addr_t addr, BYTE *value);
 int MEMPHY_write(struct memphy_struct * mp, addr_t addr, BYTE data);
 int MEMPHY_dump(struct memphy_struct * mp);
