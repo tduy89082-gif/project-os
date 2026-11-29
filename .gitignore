@@ -1,4 +1,20 @@
+# Build output
 *.o
 *.out
 *.exe
 build/
+ossim/hk261_ossim_demacOprx/obj/
+ossim/hk261_ossim_demacOprx/os
+ossim/hk261_ossim_demacOprx/dma_testbench
+
+# Verilator waveform / traces
+*.vcd
+
+# Test logs from run_tests.sh
+logs/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
