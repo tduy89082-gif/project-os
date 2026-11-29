@@ -235,9 +235,15 @@ struct vm_rg_struct *get_symrg_byid(struct mm_struct *mm, int rgid)
 
 int mm_access_check(addr_t va, int mode_bit)
 {
+#ifdef MM64
+  if (!mm64_is_canonical(va))
+    return -1;
+#endif
   if (mode_bit == RG_MODE_KERNEL)
-    return 0;                       /* kernel region, kernel VA: allowed */
-  if (va >= kernel_base_addr)       /* user region pointing into kernel */
+    return 0;                       /* kernel access to canonical VA: allowed */
+  if (mode_bit != RG_MODE_USER)
+    return -1;                      /* invalid privilege mode */
+  if (va >= kernel_base_addr)       /* user access crossing into kernel VA range */
     return -1;
   return 0;
 }
@@ -582,10 +588,13 @@ out:
 int pg_getval(struct mm_struct *mm, addr_t addr, BYTE *data, struct pcb_t *caller)
 {
   int fpn = 0, rc = -1;
+  int mode;
   addr_t phyaddr;
   struct sc_regs regs;
 
-  if (mm_access_check(addr, (addr >= kernel_base_addr) ? RG_MODE_KERNEL : RG_MODE_USER) != 0)
+  mode = (caller != NULL && caller->krnl != NULL && mm == caller->krnl->mm)
+         ? RG_MODE_KERNEL : RG_MODE_USER;
+  if (mm_access_check(addr, mode) != 0)
     return -1;
 
   /* translation and access are one atomic step: another process must not be
@@ -607,8 +616,14 @@ int pg_getval(struct mm_struct *mm, addr_t addr, BYTE *data, struct pcb_t *calle
 int pg_setval(struct mm_struct *mm, addr_t addr, BYTE value, struct pcb_t *caller)
 {
   int fpn = 0, rc = -1;
+  int mode;
   addr_t phyaddr;
   struct sc_regs regs;
+
+  mode = (caller != NULL && caller->krnl != NULL && mm == caller->krnl->mm)
+         ? RG_MODE_KERNEL : RG_MODE_USER;
+  if (mm_access_check(addr, mode) != 0)
+    return -1;
 
   mm_lock();
   if (pg_getpage(mm, addr, &fpn, caller) == 0) {
@@ -647,9 +662,10 @@ int __read(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, BYTE *data)
 
   va = currg->rg_start + offset;
   if (currg->mode_bit == RG_MODE_KERNEL || mm_access_check(va, RG_MODE_USER) != 0) {
-    printf("[FAULT] pid=%u READ denied at kernel va=0x%lx (region mode=%s)\n",
+    printf("[FAULT] pid=%u READ denied at kernel va=0x%lx (region mode=%s, mode_bit=%d)\n",
            caller->pid, (unsigned long)va,
-           currg->mode_bit == RG_MODE_KERNEL ? "kernel" : "user");
+           currg->mode_bit == RG_MODE_KERNEL ? "kernel" : "user",
+           currg->mode_bit);
     goto out;
   }
 
@@ -705,9 +721,10 @@ int __write(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, BYTE value
 
   va = currg->rg_start + offset;
   if (currg->mode_bit == RG_MODE_KERNEL || mm_access_check(va, RG_MODE_USER) != 0) {
-    printf("[FAULT] pid=%u WRITE denied at kernel va=0x%lx (region mode=%s)\n",
+    printf("[FAULT] pid=%u WRITE denied at kernel va=0x%lx (region mode=%s, mode_bit=%d)\n",
            caller->pid, (unsigned long)va,
-           currg->mode_bit == RG_MODE_KERNEL ? "kernel" : "user");
+           currg->mode_bit == RG_MODE_KERNEL ? "kernel" : "user",
+           currg->mode_bit);
     mm_unlock();
     return -1;
   }
@@ -755,7 +772,7 @@ static int kmalloc_take_frames(struct krnl_t *krnl, int npg, struct framephy_str
   run = (addr_t *)malloc(sizeof(addr_t) * (size_t)npg);
   if (run == NULL)
     return -1;
-  if (MEMPHY_get_freefp_range(krnl->mram, npg, run) != 0) {
+  if (MEMPHY_get_contig_freefp(krnl->mram, npg, run) != 0) {
     free(run);
     return -1;
   }
@@ -833,6 +850,15 @@ addr_t __kmalloc(struct pcb_t *caller, int vmaid, int rgid, addr_t size, addr_t 
   if (va < kernel_base_addr)
     va = kernel_base_addr;
   va = (va + LM_PAGESZ - 1) & ~(LM_PAGESZ - 1);
+#ifdef MM64
+  if (!mm64_is_canonical(va) ||
+      !mm64_is_canonical(va + (addr_t)npg * LM_PAGESZ - 1)) {
+    printf("[kmalloc] pid=%u FAILED: non-canonical kernel va=0x%lx\n",
+           caller->pid, (unsigned long)va);
+    kmalloc_give_back(krnl, frames);
+    return (addr_t)-1;
+  }
+#endif
 
   /* map them in the kernel page table */
   kctx = *caller;
@@ -897,38 +923,82 @@ int libkmem_malloc(struct pcb_t *caller, uint32_t size, uint32_t reg_index)
 int libkmem_copy_from_user(struct pcb_t *caller, uint32_t source, uint32_t destination,
                            uint32_t offset, uint32_t size)
 {
-  struct vm_rg_struct *ksrc, *usrc;
+  struct vm_rg_struct *kdst, *usrc;
   BYTE data;
   uint32_t i;
-  int rc = 0;
+  int rc = -1;
 
-  if (caller == NULL || caller->mm == NULL)
+  if (caller == NULL || caller->mm == NULL || caller->krnl == NULL ||
+      caller->krnl->mm == NULL)
     return -1;
 
   dma_wait_all();                  /* user data may be the target of a DMA in flight */
 
+  mm_lock();
+
   usrc = get_symrg_byid(caller->mm, (int)source);
-  ksrc = get_symrg_byid(caller->mm, (int)destination);
-  if (usrc == NULL || ksrc == NULL)
-    return -1;
-  if (ksrc->mode_bit != RG_MODE_KERNEL) {
-    printf("[copy_from_user] FAILED: rgid=%u is not a kernel buffer\n", destination);
-    return -1;
+  kdst = get_symrg_byid(caller->mm, (int)destination);
+  if (usrc == NULL || kdst == NULL ||
+      usrc->rg_end <= usrc->rg_start || kdst->rg_end <= kdst->rg_start) {
+    printf("[copy_from_user] FAILED: invalid source/destination region\n");
+    goto out;
+  }
+  if (usrc->mode_bit != RG_MODE_USER) {
+    printf("[copy_from_user] FAILED: rgid=%u is not a user buffer (mode_bit=%d)\n",
+           source, usrc->mode_bit);
+    goto out;
+  }
+  if (kdst->mode_bit != RG_MODE_KERNEL) {
+    printf("[copy_from_user] FAILED: rgid=%u is not a kernel buffer (mode_bit=%d)\n",
+           destination, kdst->mode_bit);
+    goto out;
+  }
+  if ((uint64_t)offset + (uint64_t)size > (uint64_t)(usrc->rg_end - usrc->rg_start)) {
+    printf("[copy_from_user] FAILED: user read out of bounds (off=%u size=%u len=%lu)\n",
+           offset, size, (unsigned long)(usrc->rg_end - usrc->rg_start));
+    goto out;
+  }
+  if ((uint64_t)size > (uint64_t)(kdst->rg_end - kdst->rg_start)) {
+    printf("[copy_from_user] FAILED: kernel write out of bounds (size=%u len=%lu)\n",
+           size, (unsigned long)(kdst->rg_end - kdst->rg_start));
+    goto out;
+  }
+  if (size > 0) {
+    addr_t ustart = usrc->rg_start + (addr_t)offset;
+    addr_t uend   = ustart + (addr_t)size - 1;
+    addr_t kstart = kdst->rg_start;
+    addr_t kend   = kstart + (addr_t)size - 1;
+
+    if (mm_access_check(ustart, RG_MODE_USER) != 0 ||
+        mm_access_check(uend, RG_MODE_USER) != 0) {
+      printf("[copy_from_user] FAILED: user range 0x%lx..0x%lx violates user access/canonical check\n",
+             (unsigned long)ustart, (unsigned long)uend);
+      goto out;
+    }
+    if (mm_access_check(kstart, RG_MODE_KERNEL) != 0 ||
+        mm_access_check(kend, RG_MODE_KERNEL) != 0) {
+      printf("[copy_from_user] FAILED: kernel range 0x%lx..0x%lx violates canonical check\n",
+             (unsigned long)kstart, (unsigned long)kend);
+      goto out;
+    }
   }
 
+  rc = 0;
   for (i = 0; i < size; i++) {
     if (__read(caller, 0, (int)source, (addr_t)(offset + i), &data) != 0) {
       printf("[copy_from_user] FAILED reading user byte %u\n", offset + i);
       rc = -1;
       break;
     }
-    if (pg_setval(caller->krnl->mm, ksrc->rg_start + i, data, caller) != 0) {
+    if (pg_setval(caller->krnl->mm, kdst->rg_start + i, data, caller) != 0) {
       printf("[copy_from_user] FAILED writing kernel byte %u\n", i);
       rc = -1;
       break;
     }
   }
 
+out:
+  mm_unlock();
   printf("[copy_from_user] pid=%u user_rgid=%u -> kern_rgid=%u off=%u size=%u %s\n",
          caller->pid, source, destination, offset, size, rc == 0 ? "ok" : "FAILED");
   return rc;
@@ -940,22 +1010,64 @@ int libkmem_copy_to_user(struct pcb_t *caller, uint32_t source, uint32_t destina
   struct vm_rg_struct *ksrc, *udst;
   BYTE data;
   uint32_t i;
-  int rc = 0;
+  int rc = -1;
 
-  if (caller == NULL || caller->mm == NULL)
+  if (caller == NULL || caller->mm == NULL || caller->krnl == NULL ||
+      caller->krnl->mm == NULL)
     return -1;
 
   dma_wait_all();                  /* kernel data may be the target of a DMA in flight */
 
+  mm_lock();
+
   ksrc = get_symrg_byid(caller->mm, (int)source);
   udst = get_symrg_byid(caller->mm, (int)destination);
-  if (ksrc == NULL || udst == NULL)
-    return -1;
+  if (ksrc == NULL || udst == NULL ||
+      ksrc->rg_end <= ksrc->rg_start || udst->rg_end <= udst->rg_start) {
+    printf("[copy_to_user] FAILED: invalid source/destination region\n");
+    goto out;
+  }
   if (ksrc->mode_bit != RG_MODE_KERNEL) {
-    printf("[copy_to_user] FAILED: rgid=%u is not a kernel buffer\n", source);
-    return -1;
+    printf("[copy_to_user] FAILED: rgid=%u is not a kernel buffer (mode_bit=%d)\n",
+           source, ksrc->mode_bit);
+    goto out;
+  }
+  if (udst->mode_bit != RG_MODE_USER) {
+    printf("[copy_to_user] FAILED: rgid=%u is not a user buffer (mode_bit=%d)\n",
+           destination, udst->mode_bit);
+    goto out;
+  }
+  if ((uint64_t)size > (uint64_t)(ksrc->rg_end - ksrc->rg_start)) {
+    printf("[copy_to_user] FAILED: kernel read out of bounds (size=%u len=%lu)\n",
+           size, (unsigned long)(ksrc->rg_end - ksrc->rg_start));
+    goto out;
+  }
+  if ((uint64_t)offset + (uint64_t)size > (uint64_t)(udst->rg_end - udst->rg_start)) {
+    printf("[copy_to_user] FAILED: user write out of bounds (off=%u size=%u len=%lu)\n",
+           offset, size, (unsigned long)(udst->rg_end - udst->rg_start));
+    goto out;
+  }
+  if (size > 0) {
+    addr_t kstart = ksrc->rg_start;
+    addr_t kend   = kstart + (addr_t)size - 1;
+    addr_t ustart = udst->rg_start + (addr_t)offset;
+    addr_t uend   = ustart + (addr_t)size - 1;
+
+    if (mm_access_check(kstart, RG_MODE_KERNEL) != 0 ||
+        mm_access_check(kend, RG_MODE_KERNEL) != 0) {
+      printf("[copy_to_user] FAILED: kernel range 0x%lx..0x%lx violates canonical check\n",
+             (unsigned long)kstart, (unsigned long)kend);
+      goto out;
+    }
+    if (mm_access_check(ustart, RG_MODE_USER) != 0 ||
+        mm_access_check(uend, RG_MODE_USER) != 0) {
+      printf("[copy_to_user] FAILED: user range 0x%lx..0x%lx violates user access/canonical check\n",
+             (unsigned long)ustart, (unsigned long)uend);
+      goto out;
+    }
   }
 
+  rc = 0;
   for (i = 0; i < size; i++) {
     if (pg_getval(caller->krnl->mm, ksrc->rg_start + i, &data, caller) != 0) {
       printf("[copy_to_user] FAILED reading kernel byte %u\n", i);
@@ -969,6 +1081,8 @@ int libkmem_copy_to_user(struct pcb_t *caller, uint32_t source, uint32_t destina
     }
   }
 
+out:
+  mm_unlock();
   printf("[copy_to_user] pid=%u kern_rgid=%u -> user_rgid=%u off=%u size=%u %s\n",
          caller->pid, source, destination, offset, size, rc == 0 ? "ok" : "FAILED");
   return rc;

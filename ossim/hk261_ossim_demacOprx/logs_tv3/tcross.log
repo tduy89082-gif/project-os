@@ -1,0 +1,35 @@
+[CFG] KERNEL_BASE_ADDR = 0x2000
+[BUS] DMA bus bound to OS physical memory (16384 bytes at 0x6527142544e0)
+Time slot   0
+ld_routine
+	Loaded a process at input/proc/tcross, PID: 1 PRIO: 0
+Time slot   1
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=0 size=8192 -> va=0x1000
+Time slot   2
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[FAULT] pid=1 WRITE denied at kernel va=0x2388 (region mode=user, mode_bit=1)
+[libwrite] pid=1 rgid=0 data=5 off=5000 FAILED
+	[CPU] pid=1 instruction 2 returned error -1
+Time slot   3
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot   4
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot   5
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot   6
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=4 reads=20 avg_reads=5.00 tables=5 table_bytes=20480
+[PGSTAT] released  pid=1 walks=4 reads=20 avg_reads=5.00 tables=5 table_bytes=20480
+[MM] pid=1 returned 0 frame(s) to the free pool
+	CPU 0 stopped
+Initialized dma_rtl simulation
+[COPROC] asynchronous DMA worker started
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=0 reads=0 avg_reads=0.00 tables=1 table_bytes=4096
+[DMA] 0 transfer(s) completed asynchronously

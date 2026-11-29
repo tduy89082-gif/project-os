@@ -99,14 +99,13 @@ $(OBJ)/dma_c_testbench_dma.o: src/dma_c_testbench.cpp ${HEADER} $(OBJ)
 	$(CXX_MAKE) $(CXXFLAGS) -DDEBUG_ENABLED=1 -DDMA_MAIN=1 $< -o $@
 
 # Compile syscall
-syscalltbl.lst: $(SRC)/syscall.tbl
-	@echo $(OS_OBJ)
-	chmod +x $(SRC)/syscalltbl.sh
-	$(SRC)/syscalltbl.sh $< $(SRC)/$@
-#	mv $(OBJ)/syscalltbl.lst $(INCLUDE)/
+$(SRC)/syscalltbl.lst: $(SRC)/syscall.tbl $(SRC)/syscalltbl.sh
+	sh $(SRC)/syscalltbl.sh $< $@
+
+$(OBJ)/syscall.o: $(SRC)/syscalltbl.lst
 
 # Compile the whole OS simulation
-os: $(OBJ) syscalltbl.lst $(OS_OBJ)
+os: $(OBJ) $(SRC)/syscalltbl.lst $(OS_OBJ)
 	$(CXX) $(LFLAGS) $(OS_OBJ) -o os $(LIB) -lpthread
 
 $(OBJ)/%.o: %.c ${HEADER} $(OBJ)

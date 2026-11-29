@@ -208,7 +208,8 @@ static void * ld_routine(void * args) {
 	pthread_exit(NULL);
 }
 
-#if defined(MM_PAGING) && !defined(MM_FIXED_MEMSZ)
+#ifdef MM_PAGING
+/* [TV3_COORD_TV5] KERNEL_BASE_ADDR parsing for both fixed and dynamic memsz modes */
 /* ----------------------------------------------------------------------------
  * Optional header lines of the configuration file (PDF section 2.2.5):
  *
@@ -278,6 +279,45 @@ static int cfg_next_header(FILE *file, unsigned long long val[CFG_MAXVAL], int *
 	return 0;
 }
 
+static void cfg_apply_kernel_base(unsigned long long val)
+{
+#ifdef MM64
+	const unsigned long long pagesz = PAGING64_PAGESZ;
+#else
+	const unsigned long long pagesz = PAGING_PAGESZ;
+#endif
+	if (val == 0 || (val % pagesz) != 0) {
+		printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: it must be a non-zero "
+		       "multiple of %llu, keeping 0x%lx\n", val, pagesz,
+		       (unsigned long)kernel_base_addr);
+		return;
+	}
+#ifdef MM64
+	if (!mm64_is_canonical((addr_t)val)) {
+		printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: non-canonical 64-bit address, "
+		       "keeping 0x%lx\n", val, (unsigned long)kernel_base_addr);
+		return;
+	}
+#endif
+	kernel_base_addr = (addr_t)val;
+	printf("[CFG] KERNEL_BASE_ADDR = 0x%lx\n",
+	       (unsigned long)kernel_base_addr);
+}
+
+#ifdef MM_FIXED_MEMSZ
+static void cfg_read_optional_kernel_base(FILE *file)
+{
+	unsigned long long val[CFG_MAXVAL];
+	int n = 0, kind;
+	long pos = ftell(file);
+
+	kind = cfg_next_header(file, val, &n);
+	if (kind == 1)
+		cfg_apply_kernel_base(val[0]);
+	else if (kind != 0)
+		fseek(file, pos, SEEK_SET);
+}
+#else
 static void cfg_read_memory_lines(FILE *file)
 {
 	unsigned long long val[CFG_MAXVAL];
@@ -286,15 +326,7 @@ static void cfg_read_memory_lines(FILE *file)
 	while ((kind = cfg_next_header(file, val, &n)) != 0) {
 		if (kind == 1 && !have_k) {
 			have_k = 1;
-			if (val[0] == 0 || (val[0] % PAGING64_PAGESZ) != 0) {
-				printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: it must be a non-zero "
-				       "multiple of %d, keeping 0x%lx\n", val[0], PAGING64_PAGESZ,
-				       (unsigned long)kernel_base_addr);
-			} else {
-				kernel_base_addr = (addr_t)val[0];
-				printf("[CFG] KERNEL_BASE_ADDR = 0x%lx\n",
-				       (unsigned long)kernel_base_addr);
-			}
+			cfg_apply_kernel_base(val[0]);
 		} else if (kind == 2 && !have_m) {
 			have_m = 1;
 			memramsz = (unsigned long)val[0];
@@ -320,6 +352,7 @@ static void cfg_read_memory_lines(FILE *file)
 	}
 }
 #endif
+#endif
 
 static void read_config(const char * path) {
 	FILE * file;
@@ -332,8 +365,8 @@ static void read_config(const char * path) {
 	ld_processes.start_time = (unsigned long*)
 		malloc(sizeof(unsigned long) * num_processes);
 #ifdef MM_PAGING
-	int sit;
 #ifdef MM_FIXED_MEMSZ
+	int sit;
 	/* We provide here a back compatible with legacy OS simulatiom config file
          * In which, it have no addition config line for Mema, keep only one line
 	 * for legacy info 
@@ -343,6 +376,8 @@ static void read_config(const char * path) {
         memswpsz[0] = 0x1000000;
 	for(sit = 1; sit < PAGING_MAX_MMSWP; sit++)
 		memswpsz[sit] = 0;
+	/* [TV3_COORD_TV5] still accept optional KERNEL_BASE_ADDR line in fixed mode */
+	cfg_read_optional_kernel_base(file);
 #else
 	/* Read input config of memory size: MEMRAM and upto 4 MEMSWP (mem swap)
 	 * Format: (size=0 result non-used memswap, must have RAM and at least 1 SWAP)
