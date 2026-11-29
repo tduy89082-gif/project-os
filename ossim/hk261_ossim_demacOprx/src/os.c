@@ -16,6 +16,10 @@
 #ifdef MM64
 #include "mm64.h"
 #include "libmem.h"
+
+#ifndef PAGING64_PAGESZ
+#define PAGING64_PAGESZ PAGING_PAGESZ  /* 32-bit build fallback */
+#endif
 #endif
 
 #include <pthread.h>
@@ -30,7 +34,7 @@
 
 static int time_slot;
 static int num_cpus;
-static int done = 0;
+static volatile int done = 0;
 static struct krnl_t os;
 /* co-processor state shared with the DMA library layer */
 int rtl_dma_ready = 0;
@@ -134,9 +138,17 @@ static void * cpu_routine(void * args) {
 		 	* ready queue */
 			proc = get_proc();
 			if (proc == NULL) {
-                           next_slot(timer_id);
-                           continue; /* First load failed. skip dummy load */
-                        }
+				/* Nothing to run: stop once the loader is done,
+				 * otherwise wait for the next slot. Without this
+				 * check the CPU spins forever when the last process
+				 * ends before the loader sets 'done'. */
+				if (done) {
+					printf("\tCPU %d stopped\n", id);
+					break;
+				}
+				next_slot(timer_id);
+				continue;
+			}
 		}else if (proc->pc == proc->code->size) {
 			/* The porcess has finish it job */
 			printf("\tCPU %d: Processed %2d has finished\n",
