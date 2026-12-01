@@ -7,7 +7,7 @@ Nhánh `tv5/integration` = `main` + `NguyenPart` (TV3) + `tv4-coprocessor-dma` (
 | Hạng mục | Kết quả |
 |---|---|
 | `make all` cấu hình mặc định (MLQ + PAGING + MM64) | OK, 0 warning |
-| `+ MM_FIXED_MEMSZ` | OK |
+| `+ MM_FIXED_MEMSZ` | OK, 37/37, số lệnh lỗi giống hệt chế độ mặc định |
 | Tắt `MM_PAGING` | OK |
 | `./scripts/run_tests.sh 3` (37 input × 3 vòng) | 111/111 |
 | `os_syscall_list` chạy 15 lần | không treo |
@@ -19,7 +19,9 @@ Nhánh `tv5/integration` = `main` + `NguyenPart` (TV3) + `tv4-coprocessor-dma` (
 - `os.c`: CPU tự dừng khi hàng đợi rỗng và loader đã xong. Trước đây `os_syscall_list` treo khoảng 1/4 số lần chạy. `done` chuyển thành `volatile`.
 - `os.c`: `PAGING64_PAGESZ` có giá trị dự phòng khi tắt MM64.
 - Bỏ file sinh ra khi build (`os`, `rtl_trace.vcd`) khỏi git, bổ sung `.gitignore`.
-- Thêm `scripts/run_tests.sh`.
+- Thêm `scripts/run_tests.sh`: in bảng `logs/summary.txt` (PASS, số tiến trình xong, số dòng lỗi ERR).
+- Parser config ở chế độ `MM_FIXED_MEMSZ` không còn lệch dòng: đọc dòng `KERNEL_BASE_ADDR`, bỏ qua dòng kích thước bộ nhớ. Trước đây chỉ 4/37 test chạy được ở chế độ này.
+- `memphy_struct.maxsz` đổi từ `int` sang `addr_t`. Ở chế độ FIXED, RAM 4 GB (`0x100000000`) bị tràn thành 0, nên RAM có 0 frame: mọi lệnh read/write đều thất bại âm thầm, và DMA gắn vào bus 0 byte. Lỗi này có từ code gốc của thầy.
 
 ## Chưa ghép: nhánh `tv2-paging-swap` (TV2)
 Nhánh này được viết lại từ code gốc của thầy, không dựa trên `main`, nên:
