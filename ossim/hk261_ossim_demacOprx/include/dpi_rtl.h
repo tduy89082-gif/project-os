@@ -27,8 +27,12 @@ int dpi_rtl_dma_is_available(void);
 void dma_done_callback(void);
 int  dma_worker_start(void);
 void dma_wait_all(void);
+void dma_set_isr(void (*fn)(void)); /* handler run by a CPU that stalls in dma_wait_all() */
 void dma_worker_stop(void);
 unsigned long dma_completed_count(void);
+unsigned long dma_inflight(void);     /* descriptors queued or running right now */
+void dma_print_summary(void);         /* one-shot statistics for the end of a run */
+uint64_t dpi_rtl_dma_last_cycles(void); /* clock cycles the last descriptor took  */
 
 #ifdef __cplusplus
 }

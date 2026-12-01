@@ -65,9 +65,65 @@ struct cpu_args {
 	int id;
 };
 
+/* ------------------------------------------------------------------------
+ * CPU side of the co-processor protocol (assignment Figure 8).
+ *
+ * A transfer is only QUEUED by dma_memcpy; the engine runs on its own thread.
+ * Between two instructions every CPU samples the interrupt line:
+ *   - while the engine is busy it logs the instruction it just executed, which
+ *     is the timestamped proof that the CPU is not blocked by the transfer;
+ *   - if the engine raised an interrupt, the CPU runs the handler for it
+ *     (the first CPU that looks gets it) and then resumes its process.
+ * Nothing is printed when no DMA is involved, so non-DMA runs are unchanged.
+ * --------------------------------------------------------------------- */
+static const char * const opcode_name[] = {
+	"calc", "alloc", "free", "read", "write", "kmalloc",
+	"copy_from_user", "copy_to_user", "dma_memcpy", "syscall"
+};
+
+static __thread int tls_cpu_id = -1;   /* which CPU the calling thread is */
+
+/* Interrupt handler: take every pending interrupt of the co-processor. */
+static void cpu_service_irqs(int cpu_id, const char * where)
+{
+	struct dma_irq_t irq;
+
+	while (dma_irq_take(&irq)) {
+		unsigned long long now = bus_clock_us();
+
+		printf("\tCPU %d: t=%8lluus slot=%-4lu ISR: serviced DMA IRQ#%lu (desc#%u, raised %lluus ago) %s\n",
+		       cpu_id, now, (unsigned long)bus_slot(), irq.seq, irq.desc,
+		       now - (unsigned long long)irq.raised_us, where);
+	}
+}
+
+/* Registered with dma_set_isr(): runs on a CPU that stalls waiting for the engine. */
+static void cpu_isr_while_stalled(void)
+{
+	cpu_service_irqs(tls_cpu_id, "(taken while the CPU waits for the engine)");
+}
+
+static void cpu_poll_coprocessor(int cpu_id, struct pcb_t * proc)
+{
+	unsigned long inflight = dma_inflight();
+
+	if (inflight > 0 && proc != NULL && proc->code != NULL && proc->pc > 0) {
+		unsigned op = (unsigned)proc->code->text[proc->pc - 1].opcode;
+
+		printf("\tCPU %d: t=%8lluus slot=%-4lu pid=%u executed '%s' while DMA is busy "
+		       "(%lu in flight)\n",
+		       cpu_id, (unsigned long long)bus_clock_us(),
+		       (unsigned long)bus_slot(), proc->pid,
+		       op < sizeof(opcode_name) / sizeof(opcode_name[0]) ? opcode_name[op] : "?",
+		       inflight);
+	}
+	cpu_service_irqs(cpu_id, "(taken between two instructions)");
+}
+
 static void * cpu_routine(void * args) {
 	struct timer_id_t * timer_id = ((struct cpu_args*)args)->timer_id;
 	int id = ((struct cpu_args*)args)->id;
+	tls_cpu_id = id;
 	/* Check for new process in ready queue */
 	int time_left = 0;
 	struct pcb_t * proc = NULL;
@@ -124,6 +180,7 @@ static void * cpu_routine(void * args) {
 		
 		/* Run current process */
 		run(proc);
+		cpu_poll_coprocessor(id, proc);   /* interrupt check between two instructions */
 		time_left--;
 		next_slot(timer_id);
 	}
@@ -387,6 +444,10 @@ int main(int argc, char * argv[]) {
 	snprintf(path, sizeof(path), "input/%s", argv[1]);
 	read_config(path);
 
+	/* log lines of the co-processor path carry the simulated time slot too */
+	bus_set_slot_hook(current_time);
+	dma_set_isr(cpu_isr_while_stalled);
+
 	pthread_t * cpu = (pthread_t*)malloc(num_cpus * sizeof(pthread_t));
 	pthread_t * dma = (pthread_t*)malloc(sizeof(pthread_t));
 	struct cpu_args * args =
@@ -444,11 +505,13 @@ int main(int argc, char * argv[]) {
 
 	/* Init the system bus bank used by the DMA engine. The engine talks on
 	 * physical (bus) addresses, so the bank is sized after MEMRAM. */
+#ifdef MM_PAGING
 	if (mram.storage != NULL) {
 		/* the co-processor must see the very same physical bytes as the MMU */
 		memory_bank_bind_storage(mram.storage, (size_t)mram.maxsz);
 		os_dma_bus_ready = 1;
 	}
+#endif
 
 	/* Init scheduler */
 	init_scheduler();
@@ -480,8 +543,17 @@ int main(int argc, char * argv[]) {
 
 #ifdef MM_PAGING
 	mm64_print_stats(os.mm, "kernel");
-	printf("[DMA] %lu transfer(s) completed asynchronously\n", dma_completed_count());
 #endif
+	{
+		/* an interrupt raised after the last CPU stopped is serviced by the kernel itself */
+		struct dma_irq_t irq;
+
+		while (dma_irq_take(&irq))
+			printf("[KERNEL] t=%8lluus no CPU left: serviced DMA IRQ#%lu (desc#%u) at shutdown\n",
+			       (unsigned long long)bus_clock_us(), irq.seq, irq.desc);
+	}
+	if (dma_completed_count() > 0)
+		dma_print_summary();
 
 	return 0;
 

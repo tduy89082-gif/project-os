@@ -1,0 +1,16 @@
+1 15
+alloc 4096 0
+alloc 4096 1
+alloc 4096 2
+alloc 4096 3
+write 21 0 0
+write 22 0 4095
+dma_memcpy 0 1 0 4096
+dma_memcpy 0 2 0 4096
+dma_memcpy 0 3 0 4096
+calc
+calc
+calc
+read 1 4095 4
+read 2 0 5
+read 3 4095 6

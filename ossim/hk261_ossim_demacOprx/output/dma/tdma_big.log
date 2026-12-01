@@ -1,0 +1,447 @@
+Time slot   0
+[BUS] DMA bus bound to OS physical memory (1048576 bytes at 0x7b99b3efe010)
+ld_routine
+	Loaded a process at input/proc/tdma_big, PID: 1 PRIO: 0
+Time slot   1
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=0 size=300000 -> va=0x1000
+Time slot   2
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=1 size=300000 -> va=0x4b000
+Time slot   3
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=41 off=0 ok
+Time slot   4
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=42 off=150000 ok
+Time slot   5
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=43 off=299999 ok
+Time slot   6
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Initialized dma_rtl simulation
+[COPROC] t=       0us asynchronous DMA worker started
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+[DMA] t=      16us slot=6    SUBMIT desc#1 pid=1 pa 0x0 -> 0x3000 len=4096 (1 in flight) - CPU does not wait
+[DMA] t=      31us slot=6    SUBMIT desc#2 pid=1 pa 0x4000 -> 0x5000 len=4096 (2 in flight) - CPU does not wait
+[DMA] t=      32us slot=6    SUBMIT desc#3 pid=1 pa 0x6000 -> 0x7000 len=4096 (3 in flight) - CPU does not wait
+[DMA] t=      33us slot=6    SUBMIT desc#4 pid=1 pa 0x8000 -> 0x9000 len=4096 (4 in flight) - CPU does not wait
+[DMA] t=      33us slot=6    SUBMIT desc#5 pid=1 pa 0xa000 -> 0xb000 len=4096 (5 in flight) - CPU does not wait
+[DMA] t=      34us slot=6    SUBMIT desc#6 pid=1 pa 0xc000 -> 0xd000 len=4096 (6 in flight) - CPU does not wait
+[DMA] t=      34us slot=6    SUBMIT desc#7 pid=1 pa 0xe000 -> 0xf000 len=4096 (7 in flight) - CPU does not wait
+[DMA] t=      35us slot=6    SUBMIT desc#8 pid=1 pa 0x10000 -> 0x11000 len=4096 (8 in flight) - CPU does not wait
+[DMA] t=      35us slot=6    SUBMIT desc#9 pid=1 pa 0x12000 -> 0x13000 len=4096 (9 in flight) - CPU does not wait
+[DMA] t=      36us slot=6    SUBMIT desc#10 pid=1 pa 0x14000 -> 0x15000 len=4096 (10 in flight) - CPU does not wait
+[DMA] t=      36us slot=6    SUBMIT desc#11 pid=1 pa 0x16000 -> 0x17000 len=4096 (11 in flight) - CPU does not wait
+[DMA] t=      37us slot=6    SUBMIT desc#12 pid=1 pa 0x18000 -> 0x19000 len=4096 (12 in flight) - CPU does not wait
+[DMA] t=      38us slot=6    SUBMIT desc#13 pid=1 pa 0x1a000 -> 0x1b000 len=4096 (13 in flight) - CPU does not wait
+[DMA] t=      38us slot=6    SUBMIT desc#14 pid=1 pa 0x1c000 -> 0x1d000 len=4096 (14 in flight) - CPU does not wait
+[DMA] t=      39us slot=6    SUBMIT desc#15 pid=1 pa 0x1e000 -> 0x1f000 len=4096 (15 in flight) - CPU does not wait
+[DMA] t=      39us slot=6    SUBMIT desc#16 pid=1 pa 0x20000 -> 0x21000 len=4096 (16 in flight) - CPU does not wait
+[DMA] t=      40us slot=6    SUBMIT desc#17 pid=1 pa 0x22000 -> 0x23000 len=4096 (17 in flight) - CPU does not wait
+[DMA] t=      40us slot=6    SUBMIT desc#18 pid=1 pa 0x24000 -> 0x25000 len=4096 (18 in flight) - CPU does not wait
+[DMA] t=      41us slot=6    SUBMIT desc#19 pid=1 pa 0x26000 -> 0x27000 len=4096 (19 in flight) - CPU does not wait
+[DMA] t=      41us slot=6    SUBMIT desc#20 pid=1 pa 0x28000 -> 0x29000 len=4096 (20 in flight) - CPU does not wait
+[DMA] t=      42us slot=6    SUBMIT desc#21 pid=1 pa 0x2a000 -> 0x2b000 len=4096 (21 in flight) - CPU does not wait
+[DMA] t=      42us slot=6    SUBMIT desc#22 pid=1 pa 0x2c000 -> 0x2d000 len=4096 (22 in flight) - CPU does not wait
+[DMA] t=      46us slot=6    SUBMIT desc#23 pid=1 pa 0x2e000 -> 0x2f000 len=4096 (23 in flight) - CPU does not wait
+[DMA] t=      47us slot=6    SUBMIT desc#24 pid=1 pa 0x30000 -> 0x31000 len=4096 (24 in flight) - CPU does not wait
+[DMA] t=      47us START  desc#1 pa 0x0 -> 0x3000 len=4096 (waited 31us in ring) | src=29 00 00 00 | dst_before=00 00 00 00
+[DMA] t=      48us slot=6    SUBMIT desc#25 pid=1 pa 0x32000 -> 0x33000 len=4096 (25 in flight) - CPU does not wait
+[DMA] t=      74us slot=6    SUBMIT desc#26 pid=1 pa 0x34000 -> 0x35000 len=4096 (26 in flight) - CPU does not wait
+[DMA] t=      75us slot=6    SUBMIT desc#27 pid=1 pa 0x36000 -> 0x37000 len=4096 (27 in flight) - CPU does not wait
+[DMA] t=      93us slot=6    SUBMIT desc#28 pid=1 pa 0x38000 -> 0x39000 len=4096 (28 in flight) - CPU does not wait
+[DMA] t=      94us slot=6    SUBMIT desc#29 pid=1 pa 0x3a000 -> 0x3b000 len=4096 (29 in flight) - CPU does not wait
+[DMA] t=      94us slot=6    SUBMIT desc#30 pid=1 pa 0x3c000 -> 0x3d000 len=4096 (30 in flight) - CPU does not wait
+[DMA] t=      95us slot=6    SUBMIT desc#31 pid=1 pa 0x3e000 -> 0x3f000 len=4096 (31 in flight) - CPU does not wait
+[DMA] t=      95us slot=6    SUBMIT desc#32 pid=1 pa 0x40000 -> 0x41000 len=4096 (32 in flight) - CPU does not wait
+[DMA] t=      96us slot=6    SUBMIT desc#33 pid=1 pa 0x42000 -> 0x43000 len=4096 (33 in flight) - CPU does not wait
+[DMA] t=      97us slot=6    SUBMIT desc#34 pid=1 pa 0x44000 -> 0x45000 len=4096 (34 in flight) - CPU does not wait
+[DMA] t=      97us slot=6    SUBMIT desc#35 pid=1 pa 0x46000 -> 0x47000 len=4096 (35 in flight) - CPU does not wait
+[DMA] t=      98us slot=6    SUBMIT desc#36 pid=1 pa 0x48000 -> 0x49000 len=4096 (36 in flight) - CPU does not wait
+[DMA] t=      98us slot=6    SUBMIT desc#37 pid=1 pa 0x1000 -> 0x4a000 len=4096 (37 in flight) - CPU does not wait
+[DMA] t=      99us slot=6    SUBMIT desc#38 pid=1 pa 0x4b000 -> 0x4c000 len=4096 (38 in flight) - CPU does not wait
+[DMA] t=      99us slot=6    SUBMIT desc#39 pid=1 pa 0x4d000 -> 0x4e000 len=4096 (39 in flight) - CPU does not wait
+[DMA] t=     100us slot=6    SUBMIT desc#40 pid=1 pa 0x4f000 -> 0x50000 len=4096 (40 in flight) - CPU does not wait
+[DMA] t=     101us slot=6    SUBMIT desc#41 pid=1 pa 0x51000 -> 0x52000 len=4096 (41 in flight) - CPU does not wait
+[DMA] t=     101us slot=6    SUBMIT desc#42 pid=1 pa 0x53000 -> 0x54000 len=4096 (42 in flight) - CPU does not wait
+[DMA] t=     102us slot=6    SUBMIT desc#43 pid=1 pa 0x55000 -> 0x56000 len=4096 (43 in flight) - CPU does not wait
+[DMA] t=     102us slot=6    SUBMIT desc#44 pid=1 pa 0x57000 -> 0x58000 len=4096 (44 in flight) - CPU does not wait
+[DMA] t=     103us slot=6    SUBMIT desc#45 pid=1 pa 0x59000 -> 0x5a000 len=4096 (45 in flight) - CPU does not wait
+[DMA] t=     104us slot=6    SUBMIT desc#46 pid=1 pa 0x5b000 -> 0x5c000 len=4096 (46 in flight) - CPU does not wait
+[DMA] t=     104us slot=6    SUBMIT desc#47 pid=1 pa 0x5d000 -> 0x5e000 len=4096 (47 in flight) - CPU does not wait
+[DMA] t=     105us slot=6    SUBMIT desc#48 pid=1 pa 0x5f000 -> 0x60000 len=4096 (48 in flight) - CPU does not wait
+[DMA] t=     105us slot=6    SUBMIT desc#49 pid=1 pa 0x61000 -> 0x62000 len=4096 (49 in flight) - CPU does not wait
+[DMA] t=     106us slot=6    SUBMIT desc#50 pid=1 pa 0x63000 -> 0x64000 len=4096 (50 in flight) - CPU does not wait
+[DMA] t=     106us slot=6    SUBMIT desc#51 pid=1 pa 0x65000 -> 0x66000 len=4096 (51 in flight) - CPU does not wait
+[DMA] t=     107us slot=6    SUBMIT desc#52 pid=1 pa 0x67000 -> 0x68000 len=4096 (52 in flight) - CPU does not wait
+[DMA] t=     107us slot=6    SUBMIT desc#53 pid=1 pa 0x69000 -> 0x6a000 len=4096 (53 in flight) - CPU does not wait
+[DMA] t=     108us slot=6    SUBMIT desc#54 pid=1 pa 0x6b000 -> 0x6c000 len=4096 (54 in flight) - CPU does not wait
+[DMA] t=     109us slot=6    SUBMIT desc#55 pid=1 pa 0x6d000 -> 0x6e000 len=4096 (55 in flight) - CPU does not wait
+[DMA] t=     109us slot=6    SUBMIT desc#56 pid=1 pa 0x6f000 -> 0x70000 len=4096 (56 in flight) - CPU does not wait
+[DMA] t=     110us slot=6    SUBMIT desc#57 pid=1 pa 0x71000 -> 0x72000 len=4096 (57 in flight) - CPU does not wait
+[DMA] t=     110us slot=6    SUBMIT desc#58 pid=1 pa 0x73000 -> 0x74000 len=4096 (58 in flight) - CPU does not wait
+[DMA] t=     111us slot=6    SUBMIT desc#59 pid=1 pa 0x75000 -> 0x76000 len=4096 (59 in flight) - CPU does not wait
+[DMA] t=     111us slot=6    SUBMIT desc#60 pid=1 pa 0x77000 -> 0x78000 len=4096 (60 in flight) - CPU does not wait
+[DMA] t=     112us slot=6    SUBMIT desc#61 pid=1 pa 0x79000 -> 0x7a000 len=4096 (61 in flight) - CPU does not wait
+[DMA] t=     112us slot=6    SUBMIT desc#62 pid=1 pa 0x7b000 -> 0x7c000 len=4096 (62 in flight) - CPU does not wait
+[DMA] t=     116us slot=6    SUBMIT desc#63 pid=1 pa 0x7d000 -> 0x7e000 len=4096 (63 in flight) - CPU does not wait
+[DMA] t=     117us slot=6    SUBMIT desc#64 pid=1 pa 0x7f000 -> 0x80000 len=4096 (64 in flight) - CPU does not wait
+[DMA] t=     117us slot=6    SUBMIT desc#65 pid=1 pa 0x81000 -> 0x82000 len=4096 (65 in flight) - CPU does not wait
+[COPROC] t=    2753us DMA completed -> IRQ#1 raised to the CPU (desc#1)
+[DMA] t=    2766us DONE   desc#1 rc=0 rtl_cycles=8198 busy=2719us verify=OK | dst_after=29 00 00 00
+[DMA] t=    2782us START  desc#2 pa 0x4000 -> 0x5000 len=4096 (waited 2751us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=    2824us slot=6    SUBMIT desc#66 pid=1 pa 0x83000 -> 0x84000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2706us for a free slot
+[COPROC] t=    5516us DMA completed -> IRQ#2 raised to the CPU (desc#2)
+[DMA] t=    5520us DONE   desc#2 rc=0 rtl_cycles=8198 busy=2738us verify=OK | dst_after=00 00 00 00
+[DMA] t=    5539us START  desc#3 pa 0x6000 -> 0x7000 len=4096 (waited 5507us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=    5580us slot=6    SUBMIT desc#67 pid=1 pa 0x85000 -> 0x86000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2752us for a free slot
+[COPROC] t=    8127us DMA completed -> IRQ#3 raised to the CPU (desc#3)
+[DMA] t=    8128us DONE   desc#3 rc=0 rtl_cycles=8198 busy=2589us verify=OK | dst_after=00 00 00 00
+[DMA] t=    8140us START  desc#4 pa 0x8000 -> 0x9000 len=4096 (waited 8106us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=    8242us slot=6    SUBMIT desc#68 pid=1 pa 0x87000 -> 0x88000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2659us for a free slot
+[COPROC] t=   10762us DMA completed -> IRQ#4 raised to the CPU (desc#4)
+[DMA] t=   10765us DONE   desc#4 rc=0 rtl_cycles=8198 busy=2625us verify=OK | dst_after=00 00 00 00
+[DMA] t=   10778us START  desc#5 pa 0xa000 -> 0xb000 len=4096 (waited 10745us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   10789us slot=6    SUBMIT desc#69 pid=1 pa 0x89000 -> 0x8a000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2543us for a free slot
+[COPROC] t=   13408us DMA completed -> IRQ#5 raised to the CPU (desc#5)
+[DMA] t=   13411us DONE   desc#5 rc=0 rtl_cycles=8198 busy=2633us verify=OK | dst_after=00 00 00 00
+[DMA] t=   13423us START  desc#6 pa 0xc000 -> 0xd000 len=4096 (waited 13389us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   13433us slot=6    SUBMIT desc#70 pid=1 pa 0x8b000 -> 0x8c000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2639us for a free slot
+[COPROC] t=   15956us DMA completed -> IRQ#6 raised to the CPU (desc#6)
+[DMA] t=   15957us DONE   desc#6 rc=0 rtl_cycles=8198 busy=2534us verify=OK | dst_after=00 00 00 00
+[DMA] t=   15968us START  desc#7 pa 0xe000 -> 0xf000 len=4096 (waited 15934us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   16068us slot=6    SUBMIT desc#71 pid=1 pa 0x8d000 -> 0x8e000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2631us for a free slot
+[COPROC] t=   18605us DMA completed -> IRQ#7 raised to the CPU (desc#7)
+[DMA] t=   18608us DONE   desc#7 rc=0 rtl_cycles=8198 busy=2640us verify=OK | dst_after=00 00 00 00
+[DMA] t=   18619us START  desc#8 pa 0x10000 -> 0x11000 len=4096 (waited 18584us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   18722us slot=6    SUBMIT desc#72 pid=1 pa 0x8f000 -> 0x90000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2650us for a free slot
+[COPROC] t=   21253us DMA completed -> IRQ#8 raised to the CPU (desc#8)
+[DMA] t=   21257us DONE   desc#8 rc=0 rtl_cycles=8198 busy=2638us verify=OK | dst_after=00 00 00 00
+[DMA] t=   21269us START  desc#9 pa 0x12000 -> 0x13000 len=4096 (waited 21234us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   21310us slot=6    SUBMIT desc#73 pid=1 pa 0x91000 -> 0x92000 len=4096 (65 in flight) - ring was full: back-pressure, the CPU waited 2584us for a free slot
+[COPROC] t=   23854us DMA completed -> IRQ#9 raised to the CPU (desc#9)
+[DMA] t=   23862us DONE   desc#9 rc=0 rtl_cycles=8198 busy=2593us verify=OK | dst_after=00 00 00 00
+[DMA] t=   23875us START  desc#10 pa 0x14000 -> 0x15000 len=4096 (waited 23839us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[DMA] t=   24008us slot=6    SUBMIT desc#74 pid=1 pa 0x2000 -> 0x93000 len=992 (65 in flight) - ring was full: back-pressure, the CPU waited 2695us for a free slot
+[dma_memcpy] t=   24014us pid=1 rgid 0->1 va=0x1000->pa=0x0  va=0x4b000->pa=0x3000 len=300000 rc=0 (queued as 74 page-sized descriptors, CPU continues)
+	CPU 0: t=   24016us slot=6    pid=1 executed 'dma_memcpy' while DMA is busy (65 in flight)
+	CPU 0: t=   24017us slot=6    ISR: serviced DMA IRQ#1 (desc#1, raised 21264us ago) (taken between two instructions)
+	CPU 0: t=   24017us slot=6    ISR: serviced DMA IRQ#2 (desc#2, raised 18501us ago) (taken between two instructions)
+	CPU 0: t=   24017us slot=6    ISR: serviced DMA IRQ#3 (desc#3, raised 15890us ago) (taken between two instructions)
+	CPU 0: t=   24017us slot=6    ISR: serviced DMA IRQ#4 (desc#4, raised 13255us ago) (taken between two instructions)
+	CPU 0: t=   24018us slot=6    ISR: serviced DMA IRQ#5 (desc#5, raised 10610us ago) (taken between two instructions)
+	CPU 0: t=   24018us slot=6    ISR: serviced DMA IRQ#6 (desc#6, raised 8062us ago) (taken between two instructions)
+	CPU 0: t=   24018us slot=6    ISR: serviced DMA IRQ#7 (desc#7, raised 5413us ago) (taken between two instructions)
+	CPU 0: t=   24018us slot=6    ISR: serviced DMA IRQ#8 (desc#8, raised 2765us ago) (taken between two instructions)
+	CPU 0: t=   24018us slot=6    ISR: serviced DMA IRQ#9 (desc#9, raised 164us ago) (taken between two instructions)
+Time slot   7
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=   24071us slot=7    pid=1 executed 'calc' while DMA is busy (65 in flight)
+Time slot   8
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=   24111us slot=8    pid=1 executed 'calc' while DMA is busy (65 in flight)
+Time slot   9
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=   24140us slot=9    pid=1 executed 'calc' while DMA is busy (65 in flight)
+Time slot  10
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[COPROC] t=   26533us DMA completed -> IRQ#10 raised to the CPU (desc#10)
+[DMA] t=   26536us DONE   desc#10 rc=0 rtl_cycles=8198 busy=2661us verify=OK | dst_after=00 00 00 00
+[DMA] t=   26551us START  desc#11 pa 0x16000 -> 0x17000 len=4096 (waited 26515us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   26614us slot=10   ISR: serviced DMA IRQ#10 (desc#10, raised 81us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   29209us DMA completed -> IRQ#11 raised to the CPU (desc#11)
+[DMA] t=   29211us DONE   desc#11 rc=0 rtl_cycles=8198 busy=2660us verify=OK | dst_after=00 00 00 00
+[DMA] t=   29216us START  desc#12 pa 0x18000 -> 0x19000 len=4096 (waited 29179us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   29225us slot=10   ISR: serviced DMA IRQ#11 (desc#11, raised 16us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   31829us DMA completed -> IRQ#12 raised to the CPU (desc#12)
+[DMA] t=   31831us DONE   desc#12 rc=0 rtl_cycles=8198 busy=2615us verify=OK | dst_after=00 00 00 00
+[DMA] t=   31837us START  desc#13 pa 0x1a000 -> 0x1b000 len=4096 (waited 31799us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   31843us slot=10   ISR: serviced DMA IRQ#12 (desc#12, raised 14us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   34659us DMA completed -> IRQ#13 raised to the CPU (desc#13)
+[DMA] t=   34709us DONE   desc#13 rc=0 rtl_cycles=8198 busy=2872us verify=OK | dst_after=00 00 00 00
+[DMA] t=   34728us START  desc#14 pa 0x1c000 -> 0x1d000 len=4096 (waited 34690us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   34838us slot=10   ISR: serviced DMA IRQ#13 (desc#13, raised 179us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   37416us DMA completed -> IRQ#14 raised to the CPU (desc#14)
+[DMA] t=   37432us DONE   desc#14 rc=0 rtl_cycles=8198 busy=2704us verify=OK | dst_after=00 00 00 00
+[DMA] t=   37436us START  desc#15 pa 0x1e000 -> 0x1f000 len=4096 (waited 37397us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   37436us slot=10   ISR: serviced DMA IRQ#14 (desc#14, raised 20us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   40070us DMA completed -> IRQ#15 raised to the CPU (desc#15)
+[DMA] t=   40071us DONE   desc#15 rc=0 rtl_cycles=8198 busy=2635us verify=OK | dst_after=00 00 00 00
+[DMA] t=   40084us START  desc#16 pa 0x20000 -> 0x21000 len=4096 (waited 40045us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   40092us slot=10   ISR: serviced DMA IRQ#15 (desc#15, raised 22us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   42750us DMA completed -> IRQ#16 raised to the CPU (desc#16)
+[DMA] t=   42752us DONE   desc#16 rc=0 rtl_cycles=8198 busy=2668us verify=OK | dst_after=00 00 00 00
+[DMA] t=   42764us START  desc#17 pa 0x22000 -> 0x23000 len=4096 (waited 42724us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   42770us slot=10   ISR: serviced DMA IRQ#16 (desc#16, raised 20us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   45398us DMA completed -> IRQ#17 raised to the CPU (desc#17)
+[DMA] t=   45400us DONE   desc#17 rc=0 rtl_cycles=8198 busy=2636us verify=OK | dst_after=00 00 00 00
+[DMA] t=   45412us START  desc#18 pa 0x24000 -> 0x25000 len=4096 (waited 45371us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   45417us slot=10   ISR: serviced DMA IRQ#17 (desc#17, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   48093us DMA completed -> IRQ#18 raised to the CPU (desc#18)
+[DMA] t=   48095us DONE   desc#18 rc=0 rtl_cycles=8198 busy=2683us verify=OK | dst_after=00 00 00 00
+[DMA] t=   48107us START  desc#19 pa 0x26000 -> 0x27000 len=4096 (waited 48066us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   48112us slot=10   ISR: serviced DMA IRQ#18 (desc#18, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   50854us DMA completed -> IRQ#19 raised to the CPU (desc#19)
+[DMA] t=   50859us DONE   desc#19 rc=0 rtl_cycles=8198 busy=2752us verify=OK | dst_after=00 00 00 00
+[DMA] t=   50872us START  desc#20 pa 0x28000 -> 0x29000 len=4096 (waited 50831us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   50878us slot=10   ISR: serviced DMA IRQ#19 (desc#19, raised 24us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   53526us DMA completed -> IRQ#20 raised to the CPU (desc#20)
+[DMA] t=   53528us DONE   desc#20 rc=0 rtl_cycles=8198 busy=2656us verify=OK | dst_after=00 00 00 00
+[DMA] t=   53540us START  desc#21 pa 0x2a000 -> 0x2b000 len=4096 (waited 53498us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   53545us slot=10   ISR: serviced DMA IRQ#20 (desc#20, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   56137us DMA completed -> IRQ#21 raised to the CPU (desc#21)
+[DMA] t=   56138us DONE   desc#21 rc=0 rtl_cycles=8198 busy=2598us verify=OK | dst_after=00 00 00 00
+[DMA] t=   56150us START  desc#22 pa 0x2c000 -> 0x2d000 len=4096 (waited 56108us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   56155us slot=10   ISR: serviced DMA IRQ#21 (desc#21, raised 18us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   58759us DMA completed -> IRQ#22 raised to the CPU (desc#22)
+[DMA] t=   58760us DONE   desc#22 rc=0 rtl_cycles=8198 busy=2610us verify=OK | dst_after=00 00 00 00
+[DMA] t=   58772us START  desc#23 pa 0x2e000 -> 0x2f000 len=4096 (waited 58726us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   58778us slot=10   ISR: serviced DMA IRQ#22 (desc#22, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   61378us DMA completed -> IRQ#23 raised to the CPU (desc#23)
+	CPU 0: t=   61381us slot=10   ISR: serviced DMA IRQ#23 (desc#23, raised 3us ago) (taken while the CPU waits for the engine)
+[DMA] t=   61380us DONE   desc#23 rc=0 rtl_cycles=8198 busy=2608us verify=OK | dst_after=00 00 00 00
+[DMA] t=   61393us START  desc#24 pa 0x30000 -> 0x31000 len=4096 (waited 61345us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[COPROC] t=   64084us DMA completed -> IRQ#24 raised to the CPU (desc#24)
+[DMA] t=   64092us DONE   desc#24 rc=0 rtl_cycles=8198 busy=2699us verify=OK | dst_after=00 00 00 00
+[DMA] t=   64104us START  desc#25 pa 0x32000 -> 0x33000 len=4096 (waited 64056us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   64124us slot=10   ISR: serviced DMA IRQ#24 (desc#24, raised 40us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   66921us DMA completed -> IRQ#25 raised to the CPU (desc#25)
+[DMA] t=   66935us DONE   desc#25 rc=0 rtl_cycles=8198 busy=2831us verify=OK | dst_after=00 00 00 00
+	CPU 0: t=   66974us slot=10   ISR: serviced DMA IRQ#25 (desc#25, raised 53us ago) (taken while the CPU waits for the engine)
+[DMA] t=   67067us START  desc#26 pa 0x34000 -> 0x35000 len=4096 (waited 66993us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[COPROC] t=   70266us DMA completed -> IRQ#26 raised to the CPU (desc#26)
+[DMA] t=   70288us DONE   desc#26 rc=0 rtl_cycles=8198 busy=3221us verify=OK | dst_after=00 00 00 00
+[DMA] t=   70307us START  desc#27 pa 0x36000 -> 0x37000 len=4096 (waited 70232us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   70317us slot=10   ISR: serviced DMA IRQ#26 (desc#26, raised 51us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   73209us DMA completed -> IRQ#27 raised to the CPU (desc#27)
+[DMA] t=   73225us DONE   desc#27 rc=0 rtl_cycles=8198 busy=2918us verify=OK | dst_after=00 00 00 00
+[DMA] t=   73246us START  desc#28 pa 0x38000 -> 0x39000 len=4096 (waited 73153us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   73252us slot=10   ISR: serviced DMA IRQ#27 (desc#27, raised 43us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   75927us DMA completed -> IRQ#28 raised to the CPU (desc#28)
+[DMA] t=   75940us DONE   desc#28 rc=0 rtl_cycles=8198 busy=2694us verify=OK | dst_after=00 00 00 00
+[DMA] t=   75958us START  desc#29 pa 0x3a000 -> 0x3b000 len=4096 (waited 75864us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   75963us slot=10   ISR: serviced DMA IRQ#28 (desc#28, raised 36us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   78677us DMA completed -> IRQ#29 raised to the CPU (desc#29)
+[DMA] t=   78685us DONE   desc#29 rc=0 rtl_cycles=8198 busy=2727us verify=OK | dst_after=00 00 00 00
+[DMA] t=   78699us START  desc#30 pa 0x3c000 -> 0x3d000 len=4096 (waited 78605us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   78705us slot=10   ISR: serviced DMA IRQ#29 (desc#29, raised 28us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   81366us DMA completed -> IRQ#30 raised to the CPU (desc#30)
+[DMA] t=   81370us DONE   desc#30 rc=0 rtl_cycles=8198 busy=2671us verify=OK | dst_after=00 00 00 00
+[DMA] t=   81383us START  desc#31 pa 0x3e000 -> 0x3f000 len=4096 (waited 81288us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   81392us slot=10   ISR: serviced DMA IRQ#30 (desc#30, raised 26us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   84157us DMA completed -> IRQ#31 raised to the CPU (desc#31)
+[DMA] t=   84161us DONE   desc#31 rc=0 rtl_cycles=8198 busy=2778us verify=OK | dst_after=00 00 00 00
+[DMA] t=   84178us START  desc#32 pa 0x40000 -> 0x41000 len=4096 (waited 84082us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   84190us slot=10   ISR: serviced DMA IRQ#31 (desc#31, raised 33us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   86834us DMA completed -> IRQ#32 raised to the CPU (desc#32)
+[DMA] t=   86837us DONE   desc#32 rc=0 rtl_cycles=8198 busy=2659us verify=OK | dst_after=00 00 00 00
+[DMA] t=   86849us START  desc#33 pa 0x42000 -> 0x43000 len=4096 (waited 86753us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   86855us slot=10   ISR: serviced DMA IRQ#32 (desc#32, raised 21us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   89539us DMA completed -> IRQ#33 raised to the CPU (desc#33)
+[DMA] t=   89567us DONE   desc#33 rc=0 rtl_cycles=8198 busy=2718us verify=OK | dst_after=00 00 00 00
+[DMA] t=   89571us START  desc#34 pa 0x44000 -> 0x45000 len=4096 (waited 89474us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   89548us slot=10   ISR: serviced DMA IRQ#33 (desc#33, raised 9us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   92319us DMA completed -> IRQ#34 raised to the CPU (desc#34)
+[DMA] t=   92322us DONE   desc#34 rc=0 rtl_cycles=8198 busy=2751us verify=OK | dst_after=00 00 00 00
+[DMA] t=   92336us START  desc#35 pa 0x46000 -> 0x47000 len=4096 (waited 92238us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   92341us slot=10   ISR: serviced DMA IRQ#34 (desc#34, raised 22us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   95010us DMA completed -> IRQ#35 raised to the CPU (desc#35)
+[DMA] t=   95013us DONE   desc#35 rc=0 rtl_cycles=8198 busy=2677us verify=OK | dst_after=00 00 00 00
+[DMA] t=   95026us START  desc#36 pa 0x48000 -> 0x49000 len=4096 (waited 94928us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   95031us slot=10   ISR: serviced DMA IRQ#35 (desc#35, raised 21us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   97688us DMA completed -> IRQ#36 raised to the CPU (desc#36)
+[DMA] t=   97691us DONE   desc#36 rc=0 rtl_cycles=8198 busy=2665us verify=OK | dst_after=00 00 00 00
+[DMA] t=   97703us START  desc#37 pa 0x1000 -> 0x4a000 len=4096 (waited 97605us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   97719us slot=10   ISR: serviced DMA IRQ#36 (desc#36, raised 31us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  100420us DMA completed -> IRQ#37 raised to the CPU (desc#37)
+[DMA] t=  100423us DONE   desc#37 rc=0 rtl_cycles=8198 busy=2720us verify=OK | dst_after=00 00 00 00
+[DMA] t=  100436us START  desc#38 pa 0x4b000 -> 0x4c000 len=4096 (waited 100337us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  100447us slot=10   ISR: serviced DMA IRQ#37 (desc#37, raised 27us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  103138us DMA completed -> IRQ#38 raised to the CPU (desc#38)
+[DMA] t=  103140us DONE   desc#38 rc=0 rtl_cycles=8198 busy=2704us verify=OK | dst_after=00 00 00 00
+[DMA] t=  103153us START  desc#39 pa 0x4d000 -> 0x4e000 len=4096 (waited 103054us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  103158us slot=10   ISR: serviced DMA IRQ#38 (desc#38, raised 20us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  105956us DMA completed -> IRQ#39 raised to the CPU (desc#39)
+[DMA] t=  105969us DONE   desc#39 rc=0 rtl_cycles=8198 busy=2816us verify=OK | dst_after=00 00 00 00
+[DMA] t=  105991us START  desc#40 pa 0x4f000 -> 0x50000 len=4096 (waited 105891us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  106029us slot=10   ISR: serviced DMA IRQ#39 (desc#39, raised 73us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  108997us DMA completed -> IRQ#40 raised to the CPU (desc#40)
+[DMA] t=  109000us DONE   desc#40 rc=0 rtl_cycles=8198 busy=3009us verify=OK | dst_after=00 00 00 00
+[DMA] t=  109013us START  desc#41 pa 0x51000 -> 0x52000 len=4096 (waited 108912us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  109020us slot=10   ISR: serviced DMA IRQ#40 (desc#40, raised 23us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  111662us DMA completed -> IRQ#41 raised to the CPU (desc#41)
+[DMA] t=  111663us DONE   desc#41 rc=0 rtl_cycles=8198 busy=2650us verify=OK | dst_after=00 00 00 00
+[DMA] t=  111674us START  desc#42 pa 0x53000 -> 0x54000 len=4096 (waited 111573us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  111791us slot=10   ISR: serviced DMA IRQ#41 (desc#41, raised 129us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  114778us DMA completed -> IRQ#42 raised to the CPU (desc#42)
+[DMA] t=  114785us DONE   desc#42 rc=0 rtl_cycles=8198 busy=3111us verify=OK | dst_after=00 00 00 00
+[DMA] t=  114799us START  desc#43 pa 0x55000 -> 0x56000 len=4096 (waited 114697us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  114805us slot=10   ISR: serviced DMA IRQ#42 (desc#42, raised 27us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  117417us DMA completed -> IRQ#43 raised to the CPU (desc#43)
+[DMA] t=  117430us DONE   desc#43 rc=0 rtl_cycles=8198 busy=2631us verify=OK | dst_after=00 00 00 00
+[DMA] t=  117442us START  desc#44 pa 0x57000 -> 0x58000 len=4096 (waited 117340us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  117447us slot=10   ISR: serviced DMA IRQ#43 (desc#43, raised 30us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  120144us DMA completed -> IRQ#44 raised to the CPU (desc#44)
+[DMA] t=  120147us DONE   desc#44 rc=0 rtl_cycles=8198 busy=2705us verify=OK | dst_after=00 00 00 00
+[DMA] t=  120162us START  desc#45 pa 0x59000 -> 0x5a000 len=4096 (waited 120059us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  120168us slot=10   ISR: serviced DMA IRQ#44 (desc#44, raised 24us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  122769us DMA completed -> IRQ#45 raised to the CPU (desc#45)
+[DMA] t=  122771us DONE   desc#45 rc=0 rtl_cycles=8198 busy=2609us verify=OK | dst_after=00 00 00 00
+[DMA] t=  122783us START  desc#46 pa 0x5b000 -> 0x5c000 len=4096 (waited 122679us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  122788us slot=10   ISR: serviced DMA IRQ#45 (desc#45, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  125464us DMA completed -> IRQ#46 raised to the CPU (desc#46)
+[DMA] t=  125477us DONE   desc#46 rc=0 rtl_cycles=8198 busy=2694us verify=OK | dst_after=00 00 00 00
+[DMA] t=  125494us START  desc#47 pa 0x5d000 -> 0x5e000 len=4096 (waited 125390us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  125530us slot=10   ISR: serviced DMA IRQ#46 (desc#46, raised 66us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  128257us DMA completed -> IRQ#47 raised to the CPU (desc#47)
+[DMA] t=  128267us DONE   desc#47 rc=0 rtl_cycles=8198 busy=2773us verify=OK | dst_after=00 00 00 00
+[DMA] t=  128286us START  desc#48 pa 0x5f000 -> 0x60000 len=4096 (waited 128181us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  128294us slot=10   ISR: serviced DMA IRQ#47 (desc#47, raised 37us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  131049us DMA completed -> IRQ#48 raised to the CPU (desc#48)
+[DMA] t=  131061us DONE   desc#48 rc=0 rtl_cycles=8198 busy=2775us verify=OK | dst_after=00 00 00 00
+[DMA] t=  131082us START  desc#49 pa 0x61000 -> 0x62000 len=4096 (waited 130977us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  131087us slot=10   ISR: serviced DMA IRQ#48 (desc#48, raised 38us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  133860us DMA completed -> IRQ#49 raised to the CPU (desc#49)
+[DMA] t=  133867us DONE   desc#49 rc=0 rtl_cycles=8198 busy=2785us verify=OK | dst_after=00 00 00 00
+[DMA] t=  133882us START  desc#50 pa 0x63000 -> 0x64000 len=4096 (waited 133776us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  133952us slot=10   ISR: serviced DMA IRQ#49 (desc#49, raised 92us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  136615us DMA completed -> IRQ#50 raised to the CPU (desc#50)
+[DMA] t=  136632us DONE   desc#50 rc=0 rtl_cycles=8198 busy=2750us verify=OK | dst_after=00 00 00 00
+[DMA] t=  136647us START  desc#51 pa 0x65000 -> 0x66000 len=4096 (waited 136541us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  136653us slot=10   ISR: serviced DMA IRQ#50 (desc#50, raised 38us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  139326us DMA completed -> IRQ#51 raised to the CPU (desc#51)
+[DMA] t=  139329us DONE   desc#51 rc=0 rtl_cycles=8198 busy=2682us verify=OK | dst_after=00 00 00 00
+[DMA] t=  139342us START  desc#52 pa 0x67000 -> 0x68000 len=4096 (waited 139235us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  139348us slot=10   ISR: serviced DMA IRQ#51 (desc#51, raised 22us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  142072us DMA completed -> IRQ#52 raised to the CPU (desc#52)
+[DMA] t=  142096us DONE   desc#52 rc=0 rtl_cycles=8198 busy=2754us verify=OK | dst_after=00 00 00 00
+	CPU 0: t=  142083us slot=10   ISR: serviced DMA IRQ#52 (desc#52, raised 11us ago) (taken while the CPU waits for the engine)
+[DMA] t=  142100us START  desc#53 pa 0x69000 -> 0x6a000 len=4096 (waited 141993us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[COPROC] t=  144766us DMA completed -> IRQ#53 raised to the CPU (desc#53)
+[DMA] t=  144769us DONE   desc#53 rc=0 rtl_cycles=8198 busy=2669us verify=OK | dst_after=00 00 00 00
+[DMA] t=  144781us START  desc#54 pa 0x6b000 -> 0x6c000 len=4096 (waited 144673us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  144786us slot=10   ISR: serviced DMA IRQ#53 (desc#53, raised 20us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  147534us DMA completed -> IRQ#54 raised to the CPU (desc#54)
+[DMA] t=  147538us DONE   desc#54 rc=0 rtl_cycles=8198 busy=2757us verify=OK | dst_after=00 00 00 00
+[DMA] t=  147552us START  desc#55 pa 0x6d000 -> 0x6e000 len=4096 (waited 147443us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  147563us slot=10   ISR: serviced DMA IRQ#54 (desc#54, raised 29us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  150161us DMA completed -> IRQ#55 raised to the CPU (desc#55)
+[DMA] t=  150173us DONE   desc#55 rc=0 rtl_cycles=8198 busy=2621us verify=OK | dst_after=00 00 00 00
+[DMA] t=  150177us START  desc#56 pa 0x6f000 -> 0x70000 len=4096 (waited 150068us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  150162us slot=10   ISR: serviced DMA IRQ#55 (desc#55, raised 1us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  152838us DMA completed -> IRQ#56 raised to the CPU (desc#56)
+[DMA] t=  152841us DONE   desc#56 rc=0 rtl_cycles=8198 busy=2664us verify=OK | dst_after=00 00 00 00
+[DMA] t=  152854us START  desc#57 pa 0x71000 -> 0x72000 len=4096 (waited 152744us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  152860us slot=10   ISR: serviced DMA IRQ#56 (desc#56, raised 22us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  155500us DMA completed -> IRQ#57 raised to the CPU (desc#57)
+[DMA] t=  155502us DONE   desc#57 rc=0 rtl_cycles=8198 busy=2648us verify=OK | dst_after=00 00 00 00
+[DMA] t=  155515us START  desc#58 pa 0x73000 -> 0x74000 len=4096 (waited 155405us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  155521us slot=10   ISR: serviced DMA IRQ#57 (desc#57, raised 21us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  158122us DMA completed -> IRQ#58 raised to the CPU (desc#58)
+[DMA] t=  158124us DONE   desc#58 rc=0 rtl_cycles=8198 busy=2609us verify=OK | dst_after=00 00 00 00
+[DMA] t=  158136us START  desc#59 pa 0x75000 -> 0x76000 len=4096 (waited 158025us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  158141us slot=10   ISR: serviced DMA IRQ#58 (desc#58, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  160806us DMA completed -> IRQ#59 raised to the CPU (desc#59)
+[DMA] t=  160811us DONE   desc#59 rc=0 rtl_cycles=8198 busy=2675us verify=OK | dst_after=00 00 00 00
+[DMA] t=  160826us START  desc#60 pa 0x77000 -> 0x78000 len=4096 (waited 160715us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  160935us slot=10   ISR: serviced DMA IRQ#59 (desc#59, raised 129us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  163521us DMA completed -> IRQ#60 raised to the CPU (desc#60)
+[DMA] t=  163523us DONE   desc#60 rc=0 rtl_cycles=8198 busy=2697us verify=OK | dst_after=00 00 00 00
+[DMA] t=  163534us START  desc#61 pa 0x79000 -> 0x7a000 len=4096 (waited 163422us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  163577us slot=10   ISR: serviced DMA IRQ#60 (desc#60, raised 56us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  166489us DMA completed -> IRQ#61 raised to the CPU (desc#61)
+[DMA] t=  166514us DONE   desc#61 rc=0 rtl_cycles=8198 busy=2980us verify=OK | dst_after=00 00 00 00
+	CPU 0: t=  166541us slot=10   ISR: serviced DMA IRQ#61 (desc#61, raised 52us ago) (taken while the CPU waits for the engine)
+[DMA] t=  166559us START  desc#62 pa 0x7b000 -> 0x7c000 len=4096 (waited 166446us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+[COPROC] t=  169457us DMA completed -> IRQ#62 raised to the CPU (desc#62)
+[DMA] t=  169472us DONE   desc#62 rc=0 rtl_cycles=8198 busy=2913us verify=OK | dst_after=00 00 00 00
+[DMA] t=  169489us START  desc#63 pa 0x7d000 -> 0x7e000 len=4096 (waited 169372us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  169496us slot=10   ISR: serviced DMA IRQ#62 (desc#62, raised 39us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  172170us DMA completed -> IRQ#63 raised to the CPU (desc#63)
+[DMA] t=  172172us DONE   desc#63 rc=0 rtl_cycles=8198 busy=2683us verify=OK | dst_after=00 00 00 00
+[DMA] t=  172186us START  desc#64 pa 0x7f000 -> 0x80000 len=4096 (waited 172069us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  172192us slot=10   ISR: serviced DMA IRQ#63 (desc#63, raised 22us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  174926us DMA completed -> IRQ#64 raised to the CPU (desc#64)
+[DMA] t=  174930us DONE   desc#64 rc=0 rtl_cycles=8198 busy=2744us verify=OK | dst_after=00 00 00 00
+[DMA] t=  174943us START  desc#65 pa 0x81000 -> 0x82000 len=4096 (waited 174826us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  174968us slot=10   ISR: serviced DMA IRQ#64 (desc#64, raised 42us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  177663us DMA completed -> IRQ#65 raised to the CPU (desc#65)
+[DMA] t=  177668us DONE   desc#65 rc=0 rtl_cycles=8198 busy=2725us verify=OK | dst_after=00 00 00 00
+[DMA] t=  177683us START  desc#66 pa 0x83000 -> 0x84000 len=4096 (waited 174859us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  177723us slot=10   ISR: serviced DMA IRQ#65 (desc#65, raised 60us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  180300us DMA completed -> IRQ#66 raised to the CPU (desc#66)
+[DMA] t=  180302us DONE   desc#66 rc=0 rtl_cycles=8198 busy=2619us verify=OK | dst_after=00 00 00 00
+[DMA] t=  180309us START  desc#67 pa 0x85000 -> 0x86000 len=4096 (waited 174729us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  180315us slot=10   ISR: serviced DMA IRQ#66 (desc#66, raised 15us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  183070us DMA completed -> IRQ#67 raised to the CPU (desc#67)
+[DMA] t=  183074us DONE   desc#67 rc=0 rtl_cycles=8198 busy=2765us verify=OK | dst_after=00 00 00 00
+[DMA] t=  183089us START  desc#68 pa 0x87000 -> 0x88000 len=4096 (waited 174847us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  183095us slot=10   ISR: serviced DMA IRQ#67 (desc#67, raised 25us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  185709us DMA completed -> IRQ#68 raised to the CPU (desc#68)
+[DMA] t=  185711us DONE   desc#68 rc=0 rtl_cycles=8198 busy=2622us verify=OK | dst_after=00 00 00 00
+[DMA] t=  185723us START  desc#69 pa 0x89000 -> 0x8a000 len=4096 (waited 174934us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  185728us slot=10   ISR: serviced DMA IRQ#68 (desc#68, raised 19us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  188413us DMA completed -> IRQ#69 raised to the CPU (desc#69)
+[DMA] t=  188425us DONE   desc#69 rc=0 rtl_cycles=8198 busy=2702us verify=OK | dst_after=00 00 00 00
+[DMA] t=  188446us START  desc#70 pa 0x8b000 -> 0x8c000 len=4096 (waited 175013us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  188456us slot=10   ISR: serviced DMA IRQ#69 (desc#69, raised 43us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  191148us DMA completed -> IRQ#70 raised to the CPU (desc#70)
+[DMA] t=  191154us DONE   desc#70 rc=0 rtl_cycles=8198 busy=2708us verify=OK | dst_after=00 00 00 00
+[DMA] t=  191169us START  desc#71 pa 0x8d000 -> 0x8e000 len=4096 (waited 175101us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  191175us slot=10   ISR: serviced DMA IRQ#70 (desc#70, raised 27us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  193829us DMA completed -> IRQ#71 raised to the CPU (desc#71)
+[DMA] t=  193842us DONE   desc#71 rc=0 rtl_cycles=8198 busy=2673us verify=OK | dst_after=00 00 00 00
+[DMA] t=  193855us START  desc#72 pa 0x8f000 -> 0x90000 len=4096 (waited 175133us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  193864us slot=10   ISR: serviced DMA IRQ#71 (desc#71, raised 35us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  196563us DMA completed -> IRQ#72 raised to the CPU (desc#72)
+[DMA] t=  196567us DONE   desc#72 rc=0 rtl_cycles=8198 busy=2712us verify=OK | dst_after=00 00 00 00
+[DMA] t=  196581us START  desc#73 pa 0x91000 -> 0x92000 len=4096 (waited 175271us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  196588us slot=10   ISR: serviced DMA IRQ#72 (desc#72, raised 25us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  199227us DMA completed -> IRQ#73 raised to the CPU (desc#73)
+[DMA] t=  199228us DONE   desc#73 rc=0 rtl_cycles=8198 busy=2647us verify=OK | dst_after=00 00 00 00
+[DMA] t=  199241us START  desc#74 pa 0x2000 -> 0x93000 len=992 (waited 175232us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=  199245us slot=10   ISR: serviced DMA IRQ#73 (desc#73, raised 18us ago) (taken while the CPU waits for the engine)
+[COPROC] t=  199865us DMA completed -> IRQ#74 raised to the CPU (desc#74)
+[DMA] t=  199866us DONE   desc#74 rc=0 rtl_cycles=1990 busy=625us verify=OK | dst_after=00 00 00 00
+[libread] pid=1 rgid=1 off=0 -> data=41
+[CPU] pid=1 READ r1+0 -> value=41 stored in regs[2]
+	CPU 0: t=  199887us slot=10   ISR: serviced DMA IRQ#74 (desc#74, raised 22us ago) (taken between two instructions)
+Time slot  11
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=150000 -> data=42
+[CPU] pid=1 READ r1+150000 -> value=42 stored in regs[3]
+Time slot  12
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=299999 -> data=43
+[CPU] pid=1 READ r1+299999 -> value=43 stored in regs[4]
+Time slot  13
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libfree] pid=1 rgid=0
+Time slot  14
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libfree] pid=1 rgid=1
+Time slot  15
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=601 reads=3005 tables=5 table_bytes=20480
+[PGSTAT] released  pid=1 walks=601 reads=3005 tables=5 table_bytes=20480
+[MM] pid=1 returned 148 frame(s) to the free pool
+	CPU 0 stopped
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=0 reads=0 tables=1 table_bytes=4096
+[DMA] summary: 74 descriptor(s) completed (0 failed), 300000 byte(s) moved, engine busy 198702us in total
+[DMA] interrupts: 74 raised, 74 serviced, 0 still pending
+[BUS] accesses by the co-processor: 450000 read cycle(s), 225000 write cycle(s) for 75000 word(s) (6.0 read + 3.0 write cycles per 32-bit word)

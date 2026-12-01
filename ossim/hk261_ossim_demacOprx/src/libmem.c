@@ -1070,8 +1070,8 @@ int libmem_dma_memcpy(struct pcb_t *caller, uint32_t src, uint32_t dst,
   }
 
   if (rc == 0 && chunks > 0) {
-    printf("[dma_memcpy] pid=%u rgid %u->%u va=0x%lx->pa=0x%lx  va=0x%lx->pa=0x%lx len=%u rc=%d (queued",
-           caller->pid, src, dst,
+    printf("[dma_memcpy] t=%8lluus pid=%u rgid %u->%u va=0x%lx->pa=0x%lx  va=0x%lx->pa=0x%lx len=%u rc=%d (queued",
+           (unsigned long long)bus_clock_us(), caller->pid, src, dst,
            (unsigned long)first_sva, (unsigned long)first_spa,
            (unsigned long)first_dva, (unsigned long)first_dpa, size, rc);
     if (chunks > 1)

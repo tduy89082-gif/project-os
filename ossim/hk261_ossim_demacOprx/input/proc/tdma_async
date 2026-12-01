@@ -1,0 +1,14 @@
+1 13
+alloc 8192 0
+alloc 8192 1
+write 9 0 0
+write 5 0 4096
+write 7 0 8191
+dma_memcpy 0 1 0 8192
+calc
+calc
+calc
+calc
+read 1 0 2
+read 1 4096 3
+read 1 8191 4
