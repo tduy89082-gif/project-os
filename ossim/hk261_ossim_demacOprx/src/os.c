@@ -16,10 +16,10 @@
 #ifdef MM64
 #include "mm64.h"
 #include "libmem.h"
+#endif
 
 #ifndef PAGING64_PAGESZ
 #define PAGING64_PAGESZ PAGING_PAGESZ  /* 32-bit build fallback */
-#endif
 #endif
 
 #include <pthread.h>
