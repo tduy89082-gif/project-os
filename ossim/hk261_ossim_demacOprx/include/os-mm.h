@@ -150,7 +150,7 @@ struct framephy_struct {
 struct memphy_struct {
    /* Basic field of data and size */
    BYTE *storage;
-   int maxsz;
+   addr_t maxsz;   /* [TV5] was int: 4GB RAM in MM_FIXED_MEMSZ overflowed to 0 */
    
    /* Sequential device fields */ 
    int rdmflg;

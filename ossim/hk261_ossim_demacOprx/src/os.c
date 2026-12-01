@@ -377,14 +377,23 @@ static void cfg_apply_kernel_base(unsigned long long val)
 static void cfg_read_optional_kernel_base(FILE *file)
 {
 	unsigned long long val[CFG_MAXVAL];
-	int n = 0, kind;
-	long pos = ftell(file);
+	int n = 0, kind, have_k = 0, have_m = 0;
 
-	kind = cfg_next_header(file, val, &n);
-	if (kind == 1)
-		cfg_apply_kernel_base(val[0]);
-	else if (kind != 0)
-		fseek(file, pos, SEEK_SET);
+	/* [TV5] Fixed-size mode must still parse the newer config files
+	 * without shifting lines: accept an optional KERNEL_BASE_ADDR line
+	 * and skip an optional memory-size line (sizes are fixed here).
+	 * cfg_next_header() gives a process line back and returns 0. */
+	while ((kind = cfg_next_header(file, val, &n)) != 0) {
+		if (kind == 1 && !have_k) {
+			have_k = 1;
+			cfg_apply_kernel_base(val[0]);
+		} else if (kind == 2 && !have_m) {
+			have_m = 1;
+			printf("[CFG] MM_FIXED_MEMSZ: ignoring memory-size line, using fixed sizes\n");
+		} else {
+			break;
+		}
+	}
 }
 #else
 static void cfg_read_memory_lines(FILE *file)

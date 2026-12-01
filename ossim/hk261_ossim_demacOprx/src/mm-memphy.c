@@ -117,11 +117,11 @@ int MEMPHY_write(struct memphy_struct *mp, addr_t addr, BYTE data)
 int MEMPHY_format(struct memphy_struct *mp, int pagesz)
 {
    /* This setting come with fixed constant PAGESZ */
-   int numfp = mp->maxsz / pagesz;
+   addr_t numfp = mp->maxsz / pagesz;
    struct framephy_struct *newfst, *fst;
-   int iter = 0;
+   addr_t iter = 0;
 
-   if (numfp <= 0)
+   if (numfp == 0)
       return -1;
 
    /* Init head of free framephy list */
@@ -294,20 +294,20 @@ int MEMPHY_get_contig_freefp(struct memphy_struct *mp, int n, addr_t *out)
 
 int MEMPHY_dump(struct memphy_struct *mp)
 {
-   int i;
+   addr_t i;
    int cnt = 0;
 
    if (mp == NULL || mp->storage == NULL)
       return -1;
 
-   printf("[MEMPHY] maxsz=%d rdmflg=%d dump:\n", mp->maxsz, mp->rdmflg);
+   printf("[MEMPHY] maxsz=%llu rdmflg=%d dump:\n", (unsigned long long)mp->maxsz, mp->rdmflg);
    for (i = 0; i < mp->maxsz; i++)
    {
       if (mp->storage[i] != 0)
       {
          if (cnt % 8 == 0)
             printf("[MEMPHY] ");
-         printf("%08x:%02x ", i, (unsigned char)mp->storage[i]);
+         printf("%08llx:%02x ", (unsigned long long)i, (unsigned char)mp->storage[i]);
          cnt++;
          if (cnt % 8 == 0)
             printf("\n");
