@@ -1,0 +1,98 @@
+Time slot   0
+[BUS] DMA bus bound to OS physical memory (8192 bytes at 0x5cbcd1be9650)
+ld_routine
+	Loaded a process at input/proc/tdma_tail, PID: 1 PRIO: 0
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=0 size=300 -> va=0x1000
+Time slot   1
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=1 size=300 -> va=0x2000
+Time slot   2
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=9 off=0 ok
+Time slot   3
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=7 off=1 ok
+Time slot   4
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=5 off=2 ok
+Time slot   5
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=3 off=3 ok
+Time slot   6
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=1 data=100 off=1 ok
+Time slot   7
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=1 data=101 off=2 ok
+Time slot   8
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=1 data=102 off=3 ok
+Time slot   9
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Initialized dma_rtl simulation
+[COPROC] t=       0us asynchronous DMA worker started
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+[DMA] t=      16us slot=9    SUBMIT desc#1 pid=1 pa 0x0 -> 0x1000 len=1 (1 in flight) - CPU does not wait
+[dma_memcpy] t=      27us pid=1 rgid 0->1 va=0x1000->pa=0x0  va=0x2000->pa=0x1000 len=1 rc=0 (queued, CPU continues)
+	CPU 0: t=      29us slot=9    pid=1 executed 'dma_memcpy' while DMA is busy (1 in flight)
+[DMA] t=      48us START  desc#1 pa 0x0 -> 0x1000 len=1 (waited 32us in ring) | src=09 00 00 00 | dst_before=00 00 00 00
+Time slot  10
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=      58us slot=10   pid=1 executed 'calc' while DMA is busy (1 in flight)
+[COPROC] t=      64us DMA completed -> IRQ#1 raised to the CPU (desc#1)
+[DMA] t=      82us DONE   desc#1 rc=0 rtl_cycles=14 busy=34us verify=OK | dst_after=09 00 00 00
+Time slot  11
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=      89us slot=11   ISR: serviced DMA IRQ#1 (desc#1, raised 25us ago) (taken between two instructions)
+Time slot  12
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot  13
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot  14
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Time slot  15
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=0 -> data=9
+[CPU] pid=1 READ r1+0 -> value=9 stored in regs[4]
+Time slot  16
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=1 -> data=100
+[CPU] pid=1 READ r1+1 -> value=100 stored in regs[5]
+Time slot  17
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=2 -> data=101
+[CPU] pid=1 READ r1+2 -> value=101 stored in regs[6]
+Time slot  18
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=3 -> data=102
+[CPU] pid=1 READ r1+3 -> value=102 stored in regs[7]
+Time slot  19
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=26 reads=130 tables=5 table_bytes=20480
+[PGSTAT] released  pid=1 walks=26 reads=130 tables=5 table_bytes=20480
+[MM] pid=1 returned 2 frame(s) to the free pool
+	CPU 0 stopped
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=0 reads=0 tables=1 table_bytes=4096
+[DMA] summary: 1 descriptor(s) completed (0 failed), 1 byte(s) moved, engine busy 34us in total
+[DMA] interrupts: 1 raised, 1 serviced, 0 still pending
+[BUS] accesses by the co-processor: 6 read cycle(s), 3 write cycle(s) for 1 word(s) (6.0 read + 3.0 write cycles per 32-bit word)

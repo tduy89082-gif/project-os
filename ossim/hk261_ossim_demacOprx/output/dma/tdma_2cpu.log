@@ -1,0 +1,138 @@
+Time slot   0
+[BUS] DMA bus bound to OS physical memory (1048576 bytes at 0x7c281a4fe010)
+ld_routine
+	Loaded a process at input/proc/tdma_async, PID: 1 PRIO: 0
+	CPU 1: Dispatched process  1
+[liballoc] pid=1 rgid=0 size=8192 -> va=0x1000
+	CPU 1: Put process  1 to run queue
+	CPU 1: Dispatched process  1
+Time slot   1
+[liballoc] pid=1 rgid=1 size=8192 -> va=0x3000
+	Loaded a process at input/proc/tdma_mp, PID: 2 PRIO: 0
+Time slot   2
+	CPU 1: Put process  1 to run queue
+	CPU 1: Dispatched process  2
+[liballoc] pid=2 rgid=0 size=5000 -> va=0x1000
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=9 off=0 ok
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+Time slot   3
+[liballoc] pid=2 rgid=1 size=5000 -> va=0x3000
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=5 off=4096 ok
+Time slot   4
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[libwrite] pid=2 rgid=0 data=31 off=0 ok
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libwrite] pid=1 rgid=0 data=7 off=8191 ok
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[libwrite] pid=2 rgid=0 data=32 off=4999 ok
+Time slot   5
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Initialized dma_rtl simulation
+[COPROC] t=       0us asynchronous DMA worker started
+[COPROC] DMA_LATENCY_US=1500: every descriptor takes at least that long
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+[DMA] t=      16us slot=5    SUBMIT desc#1 pid=1 pa 0x0 -> 0x4000 len=4096 (1 in flight) - CPU does not wait
+[DMA] t=      28us slot=5    SUBMIT desc#2 pid=1 pa 0x1000 -> 0x5000 len=4096 (2 in flight) - CPU does not wait
+[dma_memcpy] t=      29us pid=1 rgid 0->1 va=0x1000->pa=0x0  va=0x3000->pa=0x4000 len=8192 rc=0 (queued as 2 page-sized descriptors, CPU continues)
+	CPU 0: t=      30us slot=5    pid=1 executed 'dma_memcpy' while DMA is busy (2 in flight)
+[DMA] t=      41us START  desc#1 pa 0x0 -> 0x4000 len=4096 (waited 25us in ring) | src=09 00 00 00 | dst_before=00 00 00 00
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[DMA] t=      61us slot=6    SUBMIT desc#3 pid=2 pa 0x2000 -> 0x6000 len=4096 (3 in flight) - CPU does not wait
+[DMA] t=      62us slot=6    SUBMIT desc#4 pid=2 pa 0x3000 -> 0x7000 len=904 (4 in flight) - CPU does not wait
+[dma_memcpy] t=      62us pid=2 rgid 0->1 va=0x1000->pa=0x2000  va=0x3000->pa=0x6000 len=5000 rc=0 (queued as 2 page-sized descriptorsTime slot   6
+, CPU continues)
+	CPU 1: t=      68us slot=6    pid=2 executed 'dma_memcpy' while DMA is busy (4 in flight)
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=      76us slot=6    pid=1 executed 'calc' while DMA is busy (4 in flight)
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+	CPU 1: t=     113us slot=7    pid=2 executed 'calc' while DMA is busy (4 in flight)
+Time slot   7
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=     124us slot=7    pid=1 executed 'calc' while DMA is busy (4 in flight)
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+	CPU 1: t=     168us slot=8    pid=2 executed 'calc' while DMA is busy (4 in flight)
+Time slot   8
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=     189us slot=8    pid=1 executed 'calc' while DMA is busy (4 in flight)
+Time slot   9
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+	CPU 1: t=     237us slot=9    pid=2 executed 'calc' while DMA is busy (4 in flight)
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 0: t=     258us slot=9    pid=1 executed 'calc' while DMA is busy (4 in flight)
+Time slot  10
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[COPROC] t=    4463us DMA completed -> IRQ#1 raised to the CPU (desc#1)
+[DMA] t=    4480us DONE   desc#1 rc=0 rtl_cycles=8198 busy=4439us verify=OK | dst_after=09 00 00 00
+[DMA] t=    4500us START  desc#2 pa 0x1000 -> 0x5000 len=4096 (waited 4471us in ring) | src=05 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=    4517us slot=10   ISR: serviced DMA IRQ#1 (desc#1, raised 54us ago) (taken while the CPU waits for the engine)
+[COPROC] t=    8793us DMA completed -> IRQ#2 raised to the CPU (desc#2)
+[DMA] t=    8806us DONE   desc#2 rc=0 rtl_cycles=8198 busy=4306us verify=OK | dst_after=05 00 00 00
+[DMA] t=    8830us START  desc#3 pa 0x2000 -> 0x6000 len=4096 (waited 8769us in ring) | src=1f 00 00 00 | dst_before=00 00 00 00
+	CPU 1: t=    8842us slot=10   ISR: serviced DMA IRQ#2 (desc#2, raised 49us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   13158us DMA completed -> IRQ#3 raised to the CPU (desc#3)
+[DMA] t=   13165us DONE   desc#3 rc=0 rtl_cycles=8198 busy=4335us verify=OK | dst_after=1f 00 00 00
+[DMA] t=   13187us START  desc#4 pa 0x3000 -> 0x7000 len=904 (waited 13125us in ring) | src=00 00 00 00 | dst_before=00 00 00 00
+	CPU 0: t=   13188us slot=10   ISR: serviced DMA IRQ#3 (desc#3, raised 30us ago) (taken while the CPU waits for the engine)
+[COPROC] t=   15356us DMA completed -> IRQ#4 raised to the CPU (desc#4)
+[DMA] t=   15361us DONE   desc#4 rc=0 rtl_cycles=1814 busy=2174us verify=OK | dst_after=00 00 00 00
+[libread] pid=1 rgid=1 off=0 -> data=9
+[CPU] pid=1 READ r1+0 -> value=9 stored in regs[2]
+	CPU 0: t=   15395us slot=10   ISR: serviced DMA IRQ#4 (desc#4, raised 39us ago) (taken between two instructions)
+[libread] pid=2 rgid=1 off=0 -> data=31
+[CPU] pid=2 READ r1+0 -> value=31 stored in regs[2]
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+Time slot  11
+[libread] pid=2 rgid=1 off=4999 -> data=32
+[CPU] pid=2 READ r1+4999 -> value=32 stored in regs[3]
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=4096 -> data=5
+[CPU] pid=1 READ r1+4096 -> value=5 stored in regs[3]
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[libfree] pid=2 rgid=0
+Time slot  12
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[libread] pid=1 rgid=1 off=8191 -> data=7
+[CPU] pid=1 READ r1+8191 -> value=7 stored in regs[4]
+	CPU 1: Put process  2 to run queue
+	CPU 1: Dispatched process  2
+[libfree] pid=2 rgid=1
+Time slot  13
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=25 reads=125 tables=5 table_bytes=20480
+[PGSTAT] released  pid=1 walks=25 reads=125 tables=5 table_bytes=20480
+[MM] pid=1 returned 4 frame(s) to the free pool
+	CPU 0 stopped
+Time slot  14
+	CPU 1: Processed  2 has finished
+[PGSTAT] exit      pid=2 walks=22 reads=110 tables=5 table_bytes=20480
+[PGSTAT] released  pid=2 walks=22 reads=110 tables=5 table_bytes=20480
+[MM] pid=2 returned 4 frame(s) to the free pool
+	CPU 1 stopped
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=0 reads=0 tables=1 table_bytes=4096
+[DMA] summary: 4 descriptor(s) completed (0 failed), 13192 byte(s) moved, engine busy 15254us in total
+[DMA] interrupts: 4 raised, 4 serviced, 0 still pending
+[BUS] accesses by the co-processor: 19788 read cycle(s), 9894 write cycle(s) for 3298 word(s) (6.0 read + 3.0 write cycles per 32-bit word)
