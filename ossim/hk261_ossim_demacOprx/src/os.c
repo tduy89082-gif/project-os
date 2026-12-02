@@ -34,7 +34,10 @@
 
 static int time_slot;
 static int num_cpus;
-static volatile int done = 0;
+/* [TV5] written by the loader, read by every CPU: use atomics, not volatile */
+static int done = 0;
+#define LOADER_DONE()     __atomic_load_n(&done, __ATOMIC_ACQUIRE)
+#define SET_LOADER_DONE() __atomic_store_n(&done, 1, __ATOMIC_RELEASE)
 static struct krnl_t os;
 /* co-processor state shared with the DMA library layer */
 int rtl_dma_ready = 0;
@@ -142,7 +145,7 @@ static void * cpu_routine(void * args) {
 				 * otherwise wait for the next slot. Without this
 				 * check the CPU spins forever when the last process
 				 * ends before the loader sets 'done'. */
-				if (done) {
+				if (LOADER_DONE()) {
 					printf("\tCPU %d stopped\n", id);
 					break;
 				}
@@ -157,8 +160,7 @@ static void * cpu_routine(void * args) {
 #ifdef MM_PAGING
 			/* give every physical frame of the process back to the pool */
 			if (proc->mm != NULL) {
-				mm64_print_stats(proc->mm, "exit");
-				free_pcb_memph(proc);
+				free_pcb_memph(proc);   /* prints [PGSTAT] exit under the memory lock */
 				free(proc->mm);
 				proc->mm = NULL;
 			}
@@ -175,7 +177,7 @@ static void * cpu_routine(void * args) {
 		}
 		
 		/* Recheck process status after loading new process */
-		if (proc == NULL && done) {
+		if (proc == NULL && LOADER_DONE()) {
 			/* No process to run, exit */
 			printf("\tCPU %d stopped\n", id);
 			break;
@@ -272,7 +274,7 @@ static void * ld_routine(void * args) {
 	}
 	free(ld_processes.path);
 	free(ld_processes.start_time);
-	done = 1;
+	SET_LOADER_DONE();
 	detach_event(timer_id);
 	pthread_exit(NULL);
 }

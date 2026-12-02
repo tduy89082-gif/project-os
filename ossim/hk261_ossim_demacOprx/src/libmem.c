@@ -444,7 +444,8 @@ int liballoc(struct pcb_t *proc, addr_t size, uint32_t reg_index)
   if (val != 0)
     return -1;
 
-  proc->regs[reg_index] = addr;
+  if (reg_index < NUM_REGS)   /* [TV5] symrgtbl has 30 slots, regs only 10 */
+    proc->regs[reg_index] = addr;
 
 #ifdef IODUMP
   printf("[liballoc] pid=%u rgid=%u size=%lu -> va=0x%lx\n",
@@ -914,7 +915,8 @@ int libkmem_malloc(struct pcb_t *caller, uint32_t size, uint32_t reg_index)
   if (addr == (addr_t)-1)
     return -1;
 
-  caller->regs[reg_index] = addr;   /* the register points at kernel VA */
+  if (reg_index < NUM_REGS)   /* [TV5] symrgtbl has 30 slots, regs only 10 */
+    caller->regs[reg_index] = addr;   /* the register points at kernel VA */
   return 0;
 }
 
@@ -1214,6 +1216,10 @@ int free_pcb_memph(struct pcb_t *caller)
   dma_wait_all();
 
   mm_lock();
+
+  /* [TV5] read the walk counters under the lock: another CPU may be walking
+   * this mm while it scans the FIFO victim lists (TSan data race) */
+  mm64_print_stats(caller->mm, "exit");
 
   /* kmalloc'ed blocks belong to the kernel but live and die with the process
    * that asked for them: give their frames back too */
