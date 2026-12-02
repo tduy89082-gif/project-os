@@ -1,0 +1,105 @@
+======================================================================
+TV3 INTERFACE & COORDINATION NOTES (Branch: NguyenPart)
+Project: ossim/hk261_ossim_demacOprx
+======================================================================
+
+1. GIAO DIEN CUNG CAP CHO TV2 (Paging, Swap, libmem, mm-vm, mm-memphy)
+----------------------------------------------------------------------
+* Ham moi trong include/mm64.h & src/mm64.c (boc trong #ifdef MM64):
+  - int init_mm64(struct mm_struct *mm, struct pcb_t *caller);
+  - void free_mm64(struct mm_struct *mm);
+  - int mm64_is_canonical(addr_t addr);
+  - addr_t pte_get(struct mm_struct *mm, addr_t pgn);
+  - int pte_set(struct mm_struct *mm, addr_t pgn, addr_t pte_val);
+  - unsigned long mm64_table_bytes(const struct mm_struct *mm);
+
+* Ham MM64 giu nguyen chu ky tuong thich voi mm-vm.c / libmem.c (include/mm.h):
+  - addr_t *mm64_walk(struct mm_struct *mm, addr_t addr, int create);
+  - addr_t *mm64_pte_slot(struct mm_struct *mm, addr_t pgn, int create);
+  - addr_t pte_get_entry(struct mm_struct *mm, addr_t pgn, struct pcb_t *caller);
+  - int pte_set_entry(struct mm_struct *mm, addr_t pgn, uint64_t pte_val, struct pcb_t *caller);
+  - int pte_set_fpn(struct mm_struct *mm, addr_t pgn, addr_t fpn, struct pcb_t *caller);
+  - int pte_set_swap(struct mm_struct *mm, addr_t pgn, int swptyp, addr_t swpoff);
+  - int mm64_reserve_range(struct mm_struct *mm, addr_t addr, int pgnum);
+  - int mm64_range_ready(struct mm_struct *mm, addr_t addr, int pgnum);
+  - int vmap_pgd_memset(struct pcb_t *caller, addr_t addr, int pgnum);
+  - addr_t alloc_pages_range(struct pcb_t *caller, int req_pgnum, struct framephy_struct **frm_lst);
+  - addr_t vmap_page_range(struct pcb_t *caller, addr_t addr, int pgnum,
+                           struct framephy_struct *frames, struct vm_rg_struct *ret_rg);
+  - addr_t vm_map_ram(struct pcb_t *caller, addr_t astart, addr_t aend,
+                      addr_t mapstart, int incpgnum, struct vm_rg_struct *ret_rg);
+  - int mm64_release_frames(struct krnl_t *krnl, struct mm_struct *mm);
+  - void mm64_print_stats(struct mm_struct *mm, const char *tag);
+
+* Helper moi trong src/mm-memphy.c:230 ([TV3_ADDED_FOR_TV2_REVIEW], khai bao o include/mm64.h):
+  - int MEMPHY_get_contig_freefp(struct memphy_struct *mp, int n, addr_t *out);
+    (Tim va tach n frame vat ly lien tuc tu free_fp_list ke ca khi danh sach bi dao thu tu;
+     khong sua logic MEMPHY_get_freefp / MEMPHY_put_freefp / MEMPHY_get_freefp_range cua TV2.)
+
+* Bao ve User/Kernel & Kernel Memory (include/os-mm.h, include/libmem.h, src/libmem.c):
+  - RG_MODE_KERNEL = 0, RG_MODE_USER = 1
+  - int mm_access_check(addr_t va, int mode_bit);
+  - addr_t __kmalloc(struct pcb_t *caller, int vmaid, int rgid, addr_t size, addr_t *alloc_addr);
+  - int libkmem_malloc(struct pcb_t *caller, uint32_t size, uint32_t reg_index);
+  - int libkmem_copy_from_user(struct pcb_t *caller, uint32_t source, uint32_t destination,
+                               uint32_t offset, uint32_t size);
+  - int libkmem_copy_to_user(struct pcb_t *caller, uint32_t source, uint32_t destination,
+                             uint32_t offset, uint32_t size);
+
+* Luu y: src/sys_mem.c KHONG bi sua doi.
+
+2. GIAO DIEN DICH VA -> PA CUNG CAP CHO TV4 (DMA)
+----------------------------------------------------------------------
+* Chu ky (include/mm64.h & src/mm64.c, trong #ifdef MM64):
+  - int mm64_va_to_pa(struct mm_struct *mm, addr_t va, addr_t *pa);
+
+* Quy uoc su dung:
+  - Truyen mm = caller->mm (vung user, mode_bit == RG_MODE_USER == 1)
+    hoac mm = caller->krnl->mm (vung kernel, mode_bit == RG_MODE_KERNEL == 0).
+  - Ham kiem tra canonical 57-bit, walk 5 muc voi create = 0, doi hoi PTE co
+    PAGING_PAGE_PRESENT(*pte) && !(*pte & PAGING_PTE_SWAPPED_MASK), roi tinh:
+      *pa = PAGING_PTE_FPN(*pte) * PAGING64_PAGESZ + PAGING64_ADDR_OFFST(va);
+  - Tra 0 neu hop le, -1 neu non-canonical / chua map / dang o swap.
+    Neu trang can demand paging hoac swap-in truoc khi DMA, goi pg_getpage() truoc.
+
+3. CAC DIEM KHOA /* [TV1_LOCK_HOOK] */ CHO TV1
+----------------------------------------------------------------------
+Danh sach chinh xac 10 vi tri trong ossim/hk261_ossim_demacOprx/src/mm64.c:
+  - Dong  67: new_table()            (cap nhat mm->pg_tbl_pages)
+  - Dong 160: mm64_walk()            (duyet / cap phat bang trang 5 muc)
+  - Dong 209: pte_set_swap()         (sua PTE sang trang thai swap)
+  - Dong 223: pte_set_fpn()          (gan FPN vao PTE)
+  - Dong 249: pte_set_entry()        (ghi gia tri PTE)
+  - Dong 288: mm64_reserve_range()   (danh dau VMA/PTE reserve)
+  - Dong 388: vmap_page_range()      (anh xa dai page vao frame)
+  - Dong 506: free_mm64()            (giai phong cay bang trang)
+  - Dong 534: mm64_release_frames()  (tra frame ve pool & giai phong bang trang)
+  - Dong 552: init_mm64()            (khoi tao struct mm_struct & PGD)
+
+Luu y khoa hien co: tbl_lock (noi bo mm64.c bao ve tbl_pool) va mm_big_lock
+(recursive mutex trong libmem.c). Thu tu khoa: mm_big_lock -> queue_lock -> tbl_lock.
+
+4. CAC CHO CHAM CONFIG / PARSER & MA TRAN CO CAN TV5 LUU Y
+----------------------------------------------------------------------
+* Config parser trong ossim/hk261_ossim_demacOprx/src/os.c:
+  - Dong 212 & Dong 379 (/* [TV3_COORD_TV5] */):
+    Bo sung cfg_apply_kernel_base() va cfg_read_optional_kernel_base() de dong
+    KERNEL_BASE_ADDR (decimal hoac 0x hex) hoat dong an toan o CA hai che do
+    #ifdef MM_FIXED_MEMSZ lan #ifndef MM_FIXED_MEMSZ (dung fseek tra lai dong
+    neu khong phai dong KERNEL_BASE_ADDR, khong lam lech dong doc process).
+    Kiem tra bo sung: khac 0, boi cua pagesz, va canonical 64-bit khi bat MM64.
+
+* Syscall build rule trong ossim/hk261_ossim_demacOprx/Makefile:
+  - Target $(SRC)/syscalltbl.lst phu thuoc $(SRC)/syscall.tbl va $(SRC)/syscalltbl.sh,
+    chay bang "sh $(SRC)/syscalltbl.sh $< $@" va noi vao $(OBJ)/syscall.o.
+
+* Ket qua kiem tra ma tran co include/os-cfg.h (16 file C, gcc -std=gnu11 -c):
+  1. Mac dinh (MLQ_SCHED=1, MM_PAGING, !MM_FIXED_MEMSZ, MM64=1): 16/16 PASS.
+  2. Che do fixed (MLQ_SCHED=1, MM_PAGING, MM_FIXED_MEMSZ, MM64=1): 16/16 PASS.
+  3. Tat MM64 (#undef MM64): Tat ca file TV3 (mm64.c, mm64.h, libmem.c, mm-memphy.c,
+     syscall*, libstd.c) deu PASS. Loi co san trong repo o src/os.c:176
+     (chua boc PAGING64_PAGESZ trong #ifdef MM64) va src/mm.c:99,118,137
+     (khong khop prototype include/mm.h:145-148 - pham vi TV2/TV5).
+  4. Tat MLQ_SCHED: Loi co san o src/os.c:188, src/sched.c:56,168 (include/sched.h:10-12
+     tu define lai MLQ_SCHED - pham vi TV1/TV5).
+  5. Tat MM_PAGING: include/os-mm.h:16 dang ep #define MM_PAGING.

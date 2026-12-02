@@ -1,0 +1,13 @@
+Memory bank [0] initialized: 1048576 bytes at address 0x7669f30d1010
+Initialized dma_rtl simulation
+[COPROC] t=       0us asynchronous DMA worker started
+Running dma_testbench source=0x1000, destination=0x2000, length=1024
+[DMA] t=       8us START  desc#0 pa 0x1000 -> 0x2000 len=1024 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=     955us DMA completed -> IRQ#1 raised to the CPU (desc#0)
+[DMA] t=     984us DONE   desc#0 rc=0 rtl_cycles=2054 busy=976us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 1024 byte(s) 0x1000 -> 0x2000 verified, guard bytes intact
+dma_testbench rc=0
+[DMA] summary: 1 descriptor(s) completed (0 failed), 1024 byte(s) moved, engine busy 976us in total
+[DMA] interrupts: 1 raised, 1 serviced, 0 still pending
+[BUS] accesses by the co-processor: 1536 read cycle(s), 768 write cycle(s) for 256 word(s) (6.0 read + 3.0 write cycles per 32-bit word)
+Clean up dma_rtl simulation

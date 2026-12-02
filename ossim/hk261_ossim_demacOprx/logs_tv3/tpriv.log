@@ -1,0 +1,40 @@
+Time slot   0
+[BUS] DMA bus bound to OS physical memory (16384 bytes at 0x57adc72424d0)
+ld_routine
+	Loaded a process at input/proc/tpriv, PID: 1 PRIO: 0
+Time slot   1
+	CPU 0: Dispatched process  1
+[kmalloc] pid=1 rgid=1 size=200 -> 1 frame(s) @ fpn=0.. contig, kva=0x40000000
+Time slot   2
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[liballoc] pid=1 rgid=0 size=300 -> va=0x1000
+Time slot   3
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[copy_from_user] pid=1 user_rgid=0 -> kern_rgid=1 off=0 size=1 ok
+Time slot   4
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[FAULT] pid=1 READ denied at kernel va=0x40000000 (region mode=kernel, mode_bit=0)
+[libread] pid=1 rgid=1 off=0 -> FAILED val=0
+	[CPU] pid=1 instruction 4 returned error -1
+Time slot   5
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+Initialized dma_rtl simulation
+Time slot   6
+	CPU 0: Put process  1 to run queue
+	CPU 0: Dispatched process  1
+[COPROC] asynchronous DMA worker started
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+Time slot   7
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=4 reads=20 avg_reads=5.00 tables=5 table_bytes=20480
+[kfree] pid=1 returned 1 kernel frame(s) to the free pool
+[PGSTAT] released  pid=1 walks=4 reads=20 avg_reads=5.00 tables=5 table_bytes=20480
+[MM] pid=1 returned 1 frame(s) to the free pool
+	CPU 0 stopped
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=4 reads=20 avg_reads=5.00 tables=5 table_bytes=20480
+[DMA] 0 transfer(s) completed asynchronously

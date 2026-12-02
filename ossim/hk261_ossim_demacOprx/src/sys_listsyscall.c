@@ -8,12 +8,20 @@
  * for the sole purpose of studying while attending the course CO2018.
  */
 
+#include <stdio.h>
 #include "syscall.h"
 
-int __sys_listsyscall(struct krnl_t *krnl, uint32_t pid, struct sc_regs* reg)
+int
+__sys_listsyscall (struct krnl_t *krnl, uint32_t pid, struct sc_regs *reg)
 {
-   for (int i = 0; i < syscall_table_size; i++)
-       printf("%s\n",sys_call_table[i]); 
+  int i;
 
-   return 0;
+  (void) krnl;
+  (void) pid;
+  (void) reg;
+
+  for (i = 0; i < syscall_table_size; i++)
+    printf ("%s\n", sys_call_table[i]);
+
+  return 0;
 }

@@ -117,11 +117,11 @@ int MEMPHY_write(struct memphy_struct *mp, addr_t addr, BYTE data)
 int MEMPHY_format(struct memphy_struct *mp, int pagesz)
 {
    /* This setting come with fixed constant PAGESZ */
-   int numfp = mp->maxsz / pagesz;
+   addr_t numfp = mp->maxsz / pagesz;
    struct framephy_struct *newfst, *fst;
-   int iter = 0;
+   addr_t iter = 0;
 
-   if (numfp <= 0)
+   if (numfp == 0)
       return -1;
 
    /* Init head of free framephy list */
@@ -218,22 +218,96 @@ int MEMPHY_get_freefp_range(struct memphy_struct *mp, int n, addr_t *out)
    return -1;
 }
 
+static int cmp_addr(const void *a, const void *b)
+{
+   addr_t va = *(const addr_t *)a;
+   addr_t vb = *(const addr_t *)b;
+   if (va < vb) return -1;
+   if (va > vb) return 1;
+   return 0;
+}
+
+/* [TV3_ADDED_FOR_TV2_REVIEW] Contiguous physical frame allocator for kmalloc */
+int MEMPHY_get_contig_freefp(struct memphy_struct *mp, int n, addr_t *out)
+{
+   struct framephy_struct *fp, **link;
+   addr_t *arr;
+   addr_t base = 0;
+   int cnt = 0, i, k, found = 0;
+
+   if (mp == NULL || n <= 0 || out == NULL || mp->free_fp_list == NULL)
+      return -1;
+
+   for (fp = mp->free_fp_list; fp != NULL; fp = fp->fp_next)
+      cnt++;
+   if (cnt < n)
+      return -1;
+
+   arr = (addr_t *)malloc((size_t)cnt * sizeof(addr_t));
+   if (arr == NULL)
+      return -1;
+
+   i = 0;
+   for (fp = mp->free_fp_list; fp != NULL; fp = fp->fp_next)
+      arr[i++] = fp->fpn;
+
+   qsort(arr, (size_t)cnt, sizeof(addr_t), cmp_addr);
+
+   for (i = 0; i <= cnt - n; i++) {
+      int ok = 1;
+      for (k = 1; k < n; k++) {
+         if (arr[i + k] != arr[i] + (addr_t)k) {
+            ok = 0;
+            break;
+         }
+      }
+      if (ok) {
+         base = arr[i];
+         found = 1;
+         break;
+      }
+   }
+   free(arr);
+
+   if (!found)
+      return -1;
+
+   for (k = 0; k < n; k++)
+      out[k] = base + (addr_t)k;
+
+   for (k = 0; k < n; k++) {
+      addr_t target = base + (addr_t)k;
+      link = &mp->free_fp_list;
+      while (*link != NULL) {
+         if ((*link)->fpn == target) {
+            struct framephy_struct *dead = *link;
+            *link = dead->fp_next;
+            free(dead);
+            break;
+         }
+         link = &(*link)->fp_next;
+      }
+   }
+
+   return 0;
+}
+
 int MEMPHY_dump(struct memphy_struct *mp)
 {
-   int i;
+   addr_t i;
    int cnt = 0;
 
    if (mp == NULL || mp->storage == NULL)
       return -1;
 
-   printf("[MEMPHY] maxsz=%d rdmflg=%d dump:\n", mp->maxsz, mp->rdmflg);
+   printf("[MEMPHY] maxsz=%llu rdmflg=%d dump:\n", (unsigned long long)mp->maxsz, mp->rdmflg);
    for (i = 0; i < mp->maxsz; i++)
    {
       if (mp->storage[i] != 0)
       {
          if (cnt % 8 == 0)
             printf("[MEMPHY] ");
-         printf("%08x:%02x ", i, (unsigned char)mp->storage[i]);
+         printf("%08llx:%02x ", (unsigned long long)i, (unsigned char)mp->storage[i]);
          cnt++;
          if (cnt % 8 == 0)
             printf("\n");

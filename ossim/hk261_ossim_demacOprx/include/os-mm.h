@@ -52,9 +52,9 @@ struct pgn_t{
 /*
  *  Memory region struct
  */
-/* region privilege: user space or kernel space */
-#define RG_MODE_USER   0
-#define RG_MODE_KERNEL 1
+/* region privilege (per spec): kernelmode = 0, usermode = 1 */
+#define RG_MODE_KERNEL 0
+#define RG_MODE_USER   1
 
 struct vm_rg_struct {
    int vmaid;
@@ -150,7 +150,7 @@ struct framephy_struct {
 struct memphy_struct {
    /* Basic field of data and size */
    BYTE *storage;
-   int maxsz;
+   addr_t maxsz;   /* [TV5] was int: 4GB RAM in MM_FIXED_MEMSZ overflowed to 0 */
    
    /* Sequential device fields */ 
    int rdmflg;

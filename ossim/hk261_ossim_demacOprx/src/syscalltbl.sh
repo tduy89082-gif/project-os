@@ -27,12 +27,12 @@ outfile="$2"
 
 nxt=0
 
-grep -E "^[0-9]+[[:space:]]+" "$infile" | sort -n | {
+tr -d '\r' < "$infile" | grep -E '^[0-9]+[[:space:]]+' | sort -n | {
 
-	while read nr name native ; do
+	while read -r nr name native _rest || [ -n "$nr" ] ; do
 
 		if [ -n "$native" ]; then
-			echo "__SYSCALL($nr, $native)"
+			printf '__SYSCALL(%s, %s)\n' "$nr" "$native"
 		fi
 		nxt=$((nr + 1))
 	done

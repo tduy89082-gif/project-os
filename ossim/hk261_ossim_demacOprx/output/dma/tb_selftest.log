@@ -1,0 +1,95 @@
+Memory bank [0] initialized: 1048576 bytes at address 0x76a5960ff010
+Initialized dma_rtl simulation
+[COPROC] t=       0us asynchronous DMA worker started
+Running dma_testbench --selftest (13 cases + 1 overlap check)
+[TB] case  1: src=0x1000 dst=0x2000 len=1 (direct)
+[DMA] t=       4us START  desc#0 pa 0x1000 -> 0x2000 len=1 (waited 0us in ring) | src=01 00 00 00 | dst_before=00 00 00 00
+[COPROC] t=      18us DMA completed -> IRQ#1 raised to the CPU (desc#0)
+[DMA] t=      41us DONE   desc#0 rc=0 rtl_cycles=14 busy=37us verify=OK | dst_after=01 00 00 00
+[TB] PASS: 1 byte(s) 0x1000 -> 0x2000 verified, guard bytes intact
+[TB] case  2: src=0x1001 dst=0x2002 len=2 (asynchronous)
+[DMA] t=      43us slot=0    SUBMIT desc#1 pid=0 pa 0x1001 -> 0x2002 len=2 (1 in flight) - CPU does not wait
+[TB] t=      55us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=      69us START  desc#1 pa 0x1001 -> 0x2002 len=2 (waited 26us in ring) | src=01 08 00 00 | dst_before=00 00 00 00
+[COPROC] t=     101us DMA completed -> IRQ#2 raised to the CPU (desc#1)
+[TB] t=     102us ISR: serviced IRQ#2 of desc#1 after 248 iterations of useful work (59us after the submit)
+[DMA] t=     107us DONE   desc#1 rc=0 rtl_cycles=14 busy=38us verify=OK | dst_after=01 08 00 00
+[TB] PASS: 2 byte(s) 0x1001 -> 0x2002 verified, guard bytes intact
+[TB] case  3: src=0x1003 dst=0x2001 len=3 (direct)
+[DMA] t=     119us START  desc#0 pa 0x1003 -> 0x2001 len=3 (waited 0us in ring) | src=01 08 0f 00 | dst_before=00 00 00 00
+[COPROC] t=     127us DMA completed -> IRQ#3 raised to the CPU (desc#0)
+[DMA] t=     129us DONE   desc#0 rc=0 rtl_cycles=14 busy=10us verify=OK | dst_after=01 08 0f 00
+[TB] PASS: 3 byte(s) 0x1003 -> 0x2001 verified, guard bytes intact
+[TB] case  4: src=0x1000 dst=0x2000 len=4 (asynchronous)
+[DMA] t=     130us slot=0    SUBMIT desc#2 pid=0 pa 0x1000 -> 0x2000 len=4 (1 in flight) - CPU does not wait
+[TB] t=     140us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=     146us START  desc#2 pa 0x1000 -> 0x2000 len=4 (waited 16us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=     154us DMA completed -> IRQ#4 raised to the CPU (desc#2)
+[DMA] t=     170us DONE   desc#2 rc=0 rtl_cycles=14 busy=24us verify=OK | dst_after=01 08 0f 16
+[TB] t=     154us ISR: serviced IRQ#4 of desc#2 after 74 iterations of useful work (24us after the submit)
+[TB] PASS: 4 byte(s) 0x1000 -> 0x2000 verified, guard bytes intact
+[TB] case  5: src=0x1000 dst=0x2003 len=5 (direct)
+[DMA] t=     179us START  desc#0 pa 0x1000 -> 0x2003 len=5 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=     190us DMA completed -> IRQ#5 raised to the CPU (desc#0)
+[DMA] t=     191us DONE   desc#0 rc=0 rtl_cycles=22 busy=12us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 5 byte(s) 0x1000 -> 0x2003 verified, guard bytes intact
+[TB] case  6: src=0x1002 dst=0x2001 len=255 (asynchronous)
+[DMA] t=     194us slot=0    SUBMIT desc#3 pid=0 pa 0x1002 -> 0x2001 len=255 (1 in flight) - CPU does not wait
+[TB] t=     204us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=     209us START  desc#3 pa 0x1002 -> 0x2001 len=255 (waited 15us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=     393us DMA completed -> IRQ#6 raised to the CPU (desc#3)
+[DMA] t=     405us DONE   desc#3 rc=0 rtl_cycles=518 busy=196us verify=OK | dst_after=01 08 0f 16
+[TB] t=     394us ISR: serviced IRQ#6 of desc#3 after 993 iterations of useful work (200us after the submit)
+[TB] PASS: 255 byte(s) 0x1002 -> 0x2001 verified, guard bytes intact
+[TB] case  7: src=0x1000 dst=0x2000 len=256 (direct)
+[DMA] t=     412us START  desc#0 pa 0x1000 -> 0x2000 len=256 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=     603us DMA completed -> IRQ#7 raised to the CPU (desc#0)
+[DMA] t=     605us DONE   desc#0 rc=0 rtl_cycles=518 busy=193us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 256 byte(s) 0x1000 -> 0x2000 verified, guard bytes intact
+[TB] case  8: src=0x1000 dst=0x2000 len=1024 (asynchronous)
+[DMA] t=     607us slot=0    SUBMIT desc#4 pid=0 pa 0x1000 -> 0x2000 len=1024 (1 in flight) - CPU does not wait
+[TB] t=     617us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=     624us START  desc#4 pa 0x1000 -> 0x2000 len=1024 (waited 17us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=    1378us DMA completed -> IRQ#8 raised to the CPU (desc#4)
+[DMA] t=    1400us DONE   desc#4 rc=0 rtl_cycles=2054 busy=776us verify=OK | dst_after=01 08 0f 16
+[TB] t=    1378us ISR: serviced IRQ#8 of desc#4 after 3893 iterations of useful work (771us after the submit)
+[TB] PASS: 1024 byte(s) 0x1000 -> 0x2000 verified, guard bytes intact
+[TB] case  9: src=0x1005 dst=0x4007 len=4093 (direct)
+[DMA] t=    1416us START  desc#0 pa 0x1005 -> 0x4007 len=4093 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=    4271us DMA completed -> IRQ#9 raised to the CPU (desc#0)
+[DMA] t=    4297us DONE   desc#0 rc=0 rtl_cycles=8198 busy=2881us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 4093 byte(s) 0x1005 -> 0x4007 verified, guard bytes intact
+[TB] case 10: src=0x1000 dst=0x3000 len=4096 (asynchronous)
+[DMA] t=    4312us slot=0    SUBMIT desc#5 pid=0 pa 0x1000 -> 0x3000 len=4096 (1 in flight) - CPU does not wait
+[TB] t=    4346us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=    4384us START  desc#5 pa 0x1000 -> 0x3000 len=4096 (waited 72us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=    7322us DMA completed -> IRQ#10 raised to the CPU (desc#5)
+[TB] t=    7323us ISR: serviced IRQ#10 of desc#5 after 15527 iterations of useful work (3011us after the submit)
+[DMA] t=    7338us DONE   desc#5 rc=0 rtl_cycles=8198 busy=2954us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 4096 byte(s) 0x1000 -> 0x3000 verified, guard bytes intact
+[TB] case 11: src=0x1000 dst=0x3000 len=4099 (direct)
+[DMA] t=    7388us START  desc#0 pa 0x1000 -> 0x3000 len=4099 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=   10891us DMA completed -> IRQ#11 raised to the CPU (desc#0)
+[DMA] t=   10922us DONE   desc#0 rc=0 rtl_cycles=8206 busy=3534us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 4099 byte(s) 0x1000 -> 0x3000 verified, guard bytes intact
+[TB] case 12: src=0x10000 dst=0x40000 len=65536 (asynchronous)
+[DMA] t=   11014us slot=0    SUBMIT desc#6 pid=0 pa 0x10000 -> 0x40000 len=65536 (1 in flight) - CPU does not wait
+[TB] t=   11042us do_dma() returned rc=0, the CPU goes on with its own work
+[DMA] t=   11098us START  desc#6 pa 0x10000 -> 0x40000 len=65536 (waited 84us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=   61149us DMA completed -> IRQ#12 raised to the CPU (desc#6)
+[TB] t=   61159us ISR: serviced IRQ#12 of desc#6 after 248154 iterations of useful work (50146us after the submit)
+[DMA] t=   61206us DONE   desc#6 rc=0 rtl_cycles=131078 busy=50108us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 65536 byte(s) 0x10000 -> 0x40000 verified, guard bytes intact
+[TB] case 13: src=0x20000 dst=0x80001 len=200003 (direct)
+[DMA] t=   61643us START  desc#0 pa 0x20000 -> 0x80001 len=200003 (waited 0us in ring) | src=01 08 0f 16 | dst_before=00 00 00 00
+[COPROC] t=  201160us DMA completed -> IRQ#13 raised to the CPU (desc#0)
+[DMA] t=  201193us DONE   desc#0 rc=0 rtl_cycles=400014 busy=139550us verify=OK | dst_after=01 08 0f 16
+[TB] PASS: 200003 byte(s) 0x20000 -> 0x80001 verified, guard bytes intact
+[TB] case 14: overlapping descriptor
+[DMA] t=  201513us ERROR  desc#0 overlapping ranges src=0x1000 dst=0x1100 len=512 are not supported
+[TB] PASS: the overlapping descriptor was refused (rc=-1)
+[TB] selftest: 0 of 14 case(s) FAILED
+[DMA] summary: 13 descriptor(s) completed (0 failed), 279377 byte(s) moved, engine busy 200313us in total
+[DMA] interrupts: 13 raised, 13 serviced, 0 still pending
+[BUS] accesses by the co-processor: 419088 read cycle(s), 209544 write cycle(s) for 69848 word(s) (6.0 read + 3.0 write cycles per 32-bit word)
+Clean up dma_rtl simulation

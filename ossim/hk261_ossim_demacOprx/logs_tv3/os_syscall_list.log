@@ -1,0 +1,21 @@
+[CFG] memory device of 2048 byte(s) is smaller than one 4096-byte frame: rounded up to 1 frame
+Time slot   0
+[BUS] DMA bus bound to OS physical memory (4096 bytes at 0x555ef993f4e0)
+ld_routine
+	Loaded a process at input/proc/sc1, PID: 1 PRIO: 15
+Time slot   1
+	CPU 0: Dispatched process  1
+0-sys_listsyscall
+17-sys_memmap
+Time slot   2
+	CPU 0: Processed  1 has finished
+[PGSTAT] exit      pid=1 walks=0 reads=0 avg_reads=0.00 tables=1 table_bytes=4096
+[PGSTAT] released  pid=1 walks=0 reads=0 avg_reads=0.00 tables=1 table_bytes=4096
+[MM] pid=1 returned 0 frame(s) to the free pool
+	CPU 0 stopped
+Initialized dma_rtl simulation
+[COPROC] asynchronous DMA worker started
+[COPROC] RTL DMA engine ready (channels asynchronous w.r.t. CPU)
+Clean up dma_rtl simulation
+[PGSTAT] kernel    pid=0 walks=0 reads=0 avg_reads=0.00 tables=1 table_bytes=4096
+[DMA] 0 transfer(s) completed asynchronously

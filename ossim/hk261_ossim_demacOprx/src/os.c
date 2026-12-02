@@ -18,6 +18,10 @@
 #include "libmem.h"
 #endif
 
+#ifndef PAGING64_PAGESZ
+#define PAGING64_PAGESZ PAGING_PAGESZ  /* 32-bit build fallback */
+#endif
+
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,7 +34,7 @@
 
 static int time_slot;
 static int num_cpus;
-static int done = 0;
+static volatile int done = 0;
 static struct krnl_t os;
 /* co-processor state shared with the DMA library layer */
 int rtl_dma_ready = 0;
@@ -65,9 +69,65 @@ struct cpu_args {
 	int id;
 };
 
+/* ------------------------------------------------------------------------
+ * CPU side of the co-processor protocol (assignment Figure 8).
+ *
+ * A transfer is only QUEUED by dma_memcpy; the engine runs on its own thread.
+ * Between two instructions every CPU samples the interrupt line:
+ *   - while the engine is busy it logs the instruction it just executed, which
+ *     is the timestamped proof that the CPU is not blocked by the transfer;
+ *   - if the engine raised an interrupt, the CPU runs the handler for it
+ *     (the first CPU that looks gets it) and then resumes its process.
+ * Nothing is printed when no DMA is involved, so non-DMA runs are unchanged.
+ * --------------------------------------------------------------------- */
+static const char * const opcode_name[] = {
+	"calc", "alloc", "free", "read", "write", "kmalloc",
+	"copy_from_user", "copy_to_user", "dma_memcpy", "syscall"
+};
+
+static __thread int tls_cpu_id = -1;   /* which CPU the calling thread is */
+
+/* Interrupt handler: take every pending interrupt of the co-processor. */
+static void cpu_service_irqs(int cpu_id, const char * where)
+{
+	struct dma_irq_t irq;
+
+	while (dma_irq_take(&irq)) {
+		unsigned long long now = bus_clock_us();
+
+		printf("\tCPU %d: t=%8lluus slot=%-4lu ISR: serviced DMA IRQ#%lu (desc#%u, raised %lluus ago) %s\n",
+		       cpu_id, now, (unsigned long)bus_slot(), irq.seq, irq.desc,
+		       now - (unsigned long long)irq.raised_us, where);
+	}
+}
+
+/* Registered with dma_set_isr(): runs on a CPU that stalls waiting for the engine. */
+static void cpu_isr_while_stalled(void)
+{
+	cpu_service_irqs(tls_cpu_id, "(taken while the CPU waits for the engine)");
+}
+
+static void cpu_poll_coprocessor(int cpu_id, struct pcb_t * proc)
+{
+	unsigned long inflight = dma_inflight();
+
+	if (inflight > 0 && proc != NULL && proc->code != NULL && proc->pc > 0) {
+		unsigned op = (unsigned)proc->code->text[proc->pc - 1].opcode;
+
+		printf("\tCPU %d: t=%8lluus slot=%-4lu pid=%u executed '%s' while DMA is busy "
+		       "(%lu in flight)\n",
+		       cpu_id, (unsigned long long)bus_clock_us(),
+		       (unsigned long)bus_slot(), proc->pid,
+		       op < sizeof(opcode_name) / sizeof(opcode_name[0]) ? opcode_name[op] : "?",
+		       inflight);
+	}
+	cpu_service_irqs(cpu_id, "(taken between two instructions)");
+}
+
 static void * cpu_routine(void * args) {
 	struct timer_id_t * timer_id = ((struct cpu_args*)args)->timer_id;
 	int id = ((struct cpu_args*)args)->id;
+	tls_cpu_id = id;
 	/* Check for new process in ready queue */
 	int time_left = 0;
 	struct pcb_t * proc = NULL;
@@ -78,9 +138,17 @@ static void * cpu_routine(void * args) {
 		 	* ready queue */
 			proc = get_proc();
 			if (proc == NULL) {
-                           next_slot(timer_id);
-                           continue; /* First load failed. skip dummy load */
-                        }
+				/* Nothing to run: stop once the loader is done,
+				 * otherwise wait for the next slot. Without this
+				 * check the CPU spins forever when the last process
+				 * ends before the loader sets 'done'. */
+				if (done) {
+					printf("\tCPU %d stopped\n", id);
+					break;
+				}
+				next_slot(timer_id);
+				continue;
+			}
 		}else if (proc->pc == proc->code->size) {
 			/* The porcess has finish it job */
 			printf("\tCPU %d: Processed %2d has finished\n",
@@ -124,6 +192,7 @@ static void * cpu_routine(void * args) {
 		
 		/* Run current process */
 		run(proc);
+		cpu_poll_coprocessor(id, proc);   /* interrupt check between two instructions */
 		time_left--;
 		next_slot(timer_id);
 	}
@@ -208,7 +277,8 @@ static void * ld_routine(void * args) {
 	pthread_exit(NULL);
 }
 
-#if defined(MM_PAGING) && !defined(MM_FIXED_MEMSZ)
+#ifdef MM_PAGING
+/* [TV3_COORD_TV5] KERNEL_BASE_ADDR parsing for both fixed and dynamic memsz modes */
 /* ----------------------------------------------------------------------------
  * Optional header lines of the configuration file (PDF section 2.2.5):
  *
@@ -278,6 +348,54 @@ static int cfg_next_header(FILE *file, unsigned long long val[CFG_MAXVAL], int *
 	return 0;
 }
 
+static void cfg_apply_kernel_base(unsigned long long val)
+{
+#ifdef MM64
+	const unsigned long long pagesz = PAGING64_PAGESZ;
+#else
+	const unsigned long long pagesz = PAGING_PAGESZ;
+#endif
+	if (val == 0 || (val % pagesz) != 0) {
+		printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: it must be a non-zero "
+		       "multiple of %llu, keeping 0x%lx\n", val, pagesz,
+		       (unsigned long)kernel_base_addr);
+		return;
+	}
+#ifdef MM64
+	if (!mm64_is_canonical((addr_t)val)) {
+		printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: non-canonical 64-bit address, "
+		       "keeping 0x%lx\n", val, (unsigned long)kernel_base_addr);
+		return;
+	}
+#endif
+	kernel_base_addr = (addr_t)val;
+	printf("[CFG] KERNEL_BASE_ADDR = 0x%lx\n",
+	       (unsigned long)kernel_base_addr);
+}
+
+#ifdef MM_FIXED_MEMSZ
+static void cfg_read_optional_kernel_base(FILE *file)
+{
+	unsigned long long val[CFG_MAXVAL];
+	int n = 0, kind, have_k = 0, have_m = 0;
+
+	/* [TV5] Fixed-size mode must still parse the newer config files
+	 * without shifting lines: accept an optional KERNEL_BASE_ADDR line
+	 * and skip an optional memory-size line (sizes are fixed here).
+	 * cfg_next_header() gives a process line back and returns 0. */
+	while ((kind = cfg_next_header(file, val, &n)) != 0) {
+		if (kind == 1 && !have_k) {
+			have_k = 1;
+			cfg_apply_kernel_base(val[0]);
+		} else if (kind == 2 && !have_m) {
+			have_m = 1;
+			printf("[CFG] MM_FIXED_MEMSZ: ignoring memory-size line, using fixed sizes\n");
+		} else {
+			break;
+		}
+	}
+}
+#else
 static void cfg_read_memory_lines(FILE *file)
 {
 	unsigned long long val[CFG_MAXVAL];
@@ -286,15 +404,7 @@ static void cfg_read_memory_lines(FILE *file)
 	while ((kind = cfg_next_header(file, val, &n)) != 0) {
 		if (kind == 1 && !have_k) {
 			have_k = 1;
-			if (val[0] == 0 || (val[0] % PAGING64_PAGESZ) != 0) {
-				printf("[CFG] KERNEL_BASE_ADDR 0x%llx ignored: it must be a non-zero "
-				       "multiple of %d, keeping 0x%lx\n", val[0], PAGING64_PAGESZ,
-				       (unsigned long)kernel_base_addr);
-			} else {
-				kernel_base_addr = (addr_t)val[0];
-				printf("[CFG] KERNEL_BASE_ADDR = 0x%lx\n",
-				       (unsigned long)kernel_base_addr);
-			}
+			cfg_apply_kernel_base(val[0]);
 		} else if (kind == 2 && !have_m) {
 			have_m = 1;
 			memramsz = (unsigned long)val[0];
@@ -320,6 +430,7 @@ static void cfg_read_memory_lines(FILE *file)
 	}
 }
 #endif
+#endif
 
 static void read_config(const char * path) {
 	FILE * file;
@@ -332,8 +443,8 @@ static void read_config(const char * path) {
 	ld_processes.start_time = (unsigned long*)
 		malloc(sizeof(unsigned long) * num_processes);
 #ifdef MM_PAGING
-	int sit;
 #ifdef MM_FIXED_MEMSZ
+	int sit;
 	/* We provide here a back compatible with legacy OS simulatiom config file
          * In which, it have no addition config line for Mema, keep only one line
 	 * for legacy info 
@@ -343,6 +454,8 @@ static void read_config(const char * path) {
         memswpsz[0] = 0x1000000;
 	for(sit = 1; sit < PAGING_MAX_MMSWP; sit++)
 		memswpsz[sit] = 0;
+	/* [TV3_COORD_TV5] still accept optional KERNEL_BASE_ADDR line in fixed mode */
+	cfg_read_optional_kernel_base(file);
 #else
 	/* Read input config of memory size: MEMRAM and upto 4 MEMSWP (mem swap)
 	 * Format: (size=0 result non-used memswap, must have RAM and at least 1 SWAP)
@@ -386,6 +499,10 @@ int main(int argc, char * argv[]) {
 	char path[256];
 	snprintf(path, sizeof(path), "input/%s", argv[1]);
 	read_config(path);
+
+	/* log lines of the co-processor path carry the simulated time slot too */
+	bus_set_slot_hook(current_time);
+	dma_set_isr(cpu_isr_while_stalled);
 
 	pthread_t * cpu = (pthread_t*)malloc(num_cpus * sizeof(pthread_t));
 	pthread_t * dma = (pthread_t*)malloc(sizeof(pthread_t));
@@ -444,11 +561,13 @@ int main(int argc, char * argv[]) {
 
 	/* Init the system bus bank used by the DMA engine. The engine talks on
 	 * physical (bus) addresses, so the bank is sized after MEMRAM. */
+#ifdef MM_PAGING
 	if (mram.storage != NULL) {
 		/* the co-processor must see the very same physical bytes as the MMU */
 		memory_bank_bind_storage(mram.storage, (size_t)mram.maxsz);
 		os_dma_bus_ready = 1;
 	}
+#endif
 
 	/* Init scheduler */
 	init_scheduler();
@@ -480,8 +599,17 @@ int main(int argc, char * argv[]) {
 
 #ifdef MM_PAGING
 	mm64_print_stats(os.mm, "kernel");
-	printf("[DMA] %lu transfer(s) completed asynchronously\n", dma_completed_count());
 #endif
+	{
+		/* an interrupt raised after the last CPU stopped is serviced by the kernel itself */
+		struct dma_irq_t irq;
+
+		while (dma_irq_take(&irq))
+			printf("[KERNEL] t=%8lluus no CPU left: serviced DMA IRQ#%lu (desc#%u) at shutdown\n",
+			       (unsigned long long)bus_clock_us(), irq.seq, irq.desc);
+	}
+	if (dma_completed_count() > 0)
+		dma_print_summary();
 
 	return 0;
 
