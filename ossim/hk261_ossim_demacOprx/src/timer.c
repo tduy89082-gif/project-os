@@ -19,7 +19,7 @@ static int timer_stop = 0;
 
 
 static void * timer_routine(void * args) {
-	while (!timer_stop) {
+	while (!__atomic_load_n(&timer_stop, __ATOMIC_ACQUIRE)) {   /* [TV5] atomic: set by main thread */
 		printf("Time slot %3lu\n", current_time());
 		int fsh = 0;
 		int event = 0;
@@ -118,7 +118,7 @@ struct timer_id_t * attach_event() {
 }
 
 void stop_timer() {
-	timer_stop = 1;
+	__atomic_store_n(&timer_stop, 1, __ATOMIC_RELEASE);
 	pthread_join(_timer, NULL);
 	while (dev_list != NULL) {
 		struct timer_id_container_t * temp = dev_list;

@@ -121,7 +121,11 @@ switch (ins.opcode)
 		uint32_t val = 0;
 		stat = libread(proc, ins.arg_0, ins.arg_1, &val);
 		if (stat == 0) {
-			proc->regs[ins.arg_2] = val;   /* destination register */
+			/* [TV5] sample programs use destinations >= NUM_REGS
+			 * (e.g. "read 1 20 20"); writing regs[20] overflowed the
+			 * PCB. Only real registers are updated. */
+			if (ins.arg_2 < NUM_REGS)
+				proc->regs[ins.arg_2] = val;   /* destination register */
 #ifdef IODUMP
 			printf("[CPU] pid=%u READ r%lu+%lu -> value=%u stored in regs[%lu]\n",
 			       proc->pid, ins.arg_0, (unsigned long)ins.arg_1,
