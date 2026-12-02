@@ -327,6 +327,13 @@ static int cfg_next_header(FILE *file, unsigned long long val[CFG_MAXVAL], int *
 			if (*q == '\0' || *q == '\n')
 				break;
 			if (n >= CFG_MAXVAL) { numeric = 0; break; }
+			if (*q == '-') {
+				/* [TV5] strtoull would turn "-5" into a huge size and the
+				 * simulator crashed while allocating it */
+				printf("[CFG] invalid value '%.*s': sizes and addresses must be non-negative\n",
+				       (int)strcspn(q, " \t\r\n"), q);
+				exit(1);
+			}
 			val[n] = cfg_number(q, &e);
 			if (e == q || !(*e == '\0' || *e == ' ' || *e == '\t' ||
 			                *e == '\n' || *e == '\r')) {
